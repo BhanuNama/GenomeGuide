@@ -1,32 +1,34 @@
-# GenomeGuide 🧬
+# GenomeGuide V2 🧬
 
-**Agentic Dual-RAG Clinical Genomics & Variant Interpretation Platform**
+**Deterministic ClinGen Bayesian Genomics & Multi-Source Agentic RAG Platform**
 
 [![LangGraph](https://img.shields.io/badge/Orchestration-LangGraph-orange.svg)](https://github.com/langchain-ai/langgraph)
 [![LangSmith](https://img.shields.io/badge/Observability-LangSmith%20v2-blue.svg)](https://smith.langchain.com/)
 [![Groq Fast Inference](https://img.shields.io/badge/Inference-Groq%20Cloud-f55036.svg)](https://groq.com/)
 [![NCBI ClinVar](https://img.shields.io/badge/Genomics-NCBI%20ClinVar-0071bc.svg)](https://www.ncbi.nlm.nih.gov/clinvar/)
-[![Broad Institute gnomAD](https://img.shields.io/badge/Population-gnomAD%20v4-6851a2.svg)](https://gnomad.broadinstitute.org/)
+[![Broad Institute gnomAD](https://img.shields.io/badge/Population-gnomAD%20v4%20(7--Pop)-6851a2.svg)](https://gnomad.broadinstitute.org/)
+[![Ensembl VEP](https://img.shields.io/badge/Transcript-Ensembl%20REST%20VEP-0d9488.svg)](https://rest.ensembl.org/)
+[![MyVariant & UniProt](https://img.shields.io/badge/In--Silico-MyVariant%20%2B%20UniProt-0284c7.svg)](https://myvariant.info/)
 [![PubMed RAG](https://img.shields.io/badge/Literature-NCBI%20PubMed%20E--Utils-2e7d32.svg)](https://pubmed.ncbi.nlm.nih.gov/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-> **GenomeGuide** is an open-source, agentic clinical genomics system designed to bridge the gap between complex next-generation sequencing (NGS) data and accessible, clinically validated interpretations. It executes real-time multi-source Retrieval-Augmented Generation (RAG), applies deterministic ACMG/AMP variant classification rules, and pairs patient-centered explanations with a reflexive adversarial critic to eliminate hallucinations.
+> **GenomeGuide V2** is an open-source, agentic clinical genomics platform designed to bridge next-generation sequencing (NGS) data and clinically grounded interpretations. It executes concurrent 5-source live biomedical Retrieval-Augmented Generation (**ClinVar**, **gnomAD v4 7-Population GrpMax**, **PubMed**, **Ensembl VEP**, **MyVariant.info + UniProt**), computes classifications via a **zero-LLM Tavtigian/ClinGen Bayesian ACMG engine (`14+` criteria)** with canonical `±1,2` splice and 3' NMD-escape guards, resolves uncertain (`VUS`) variants via a **Counterfactual Gap Solver**, supports **25-variant batch `.vcf` priority triage**, and eliminates hallucinations using a **two-stage deterministic + LLM Critic auditor**.
 
 ---
 
 ## Table of Contents
 
 1. [The Clinical Problem & Why It Matters](#1-the-clinical-problem--why-it-matters)
-2. [What GenomeGuide Solves](#2-what-genomeguide-solves)
+2. [What GenomeGuide V2 Solves](#2-what-genomeguide-v2-solves)
 3. [End-to-End System Architecture](#3-end-to-end-system-architecture)
 4. [State Machine & Node-by-Node Data Flow (Input → Output)](#4-state-machine--node-by-node-data-flow-input--output)
-5. [End-to-End Execution Walkthrough (Concrete Example)](#5-end-to-end-execution-walkthrough-concrete-example)
-6. [Dual-RAG Architecture](#6-dual-rag-architecture)
-7. [Deterministic ACMG/AMP Rule Engine](#7-deterministic-acmgamp-rule-engine)
-8. [Adversarial Critic Guardrail & Reflexive Retry](#8-adversarial-critic-guardrail--reflexive-retry)
+5. [End-to-End Execution Walkthroughs (Detailed V2 Traces)](#5-end-to-end-execution-walkthroughs-detailed-v2-traces)
+6. [Multi-Source 5-API Concurrent RAG Architecture](#6-multi-source-5-api-concurrent-rag-architecture)
+7. [Deterministic Bayesian ACMG/AMP Engine (V2)](#7-deterministic-bayesian-acmgamp-engine-v2)
+8. [Two-Stage Adversarial Critic Auditor & Reflexive Retry](#8-two-stage-adversarial-critic-auditor--reflexive-retry)
 9. [LangSmith Observability & Execution Telemetry](#9-langsmith-observability--execution-telemetry)
 10. [API Reference & SSE Protocol Specification](#10-api-reference--sse-protocol-specification)
-11. [Empirical Evaluation & Benchmarks](#11-empirical-evaluation--benchmarks)
+11. [300-Variant Multi-Bucket Stress Benchmark](#11-300-variant-multi-bucket-stress-benchmark)
 12. [Project Directory Layout](#12-project-directory-layout)
 13. [Quickstart & Installation](#13-quickstart--installation)
 14. [Clinical Disclaimer](#14-clinical-disclaimer)
@@ -48,187 +50,177 @@ When patients paste raw genomic reports into off-the-shelf consumer chatbots (e.
 
 ---
 
-## 2. What GenomeGuide Solves
+## 2. What GenomeGuide V2 Solves
 
-GenomeGuide was engineered from the ground up to eliminate LLM hallucinations while dramatically democratizing access to genomic interpretation:
+GenomeGuide V2 upgrades the V1 5-rule MVP into a multi-source, Bayesian-calibrated clinical genomics engine:
 
-| Challenge | Generic LLM Chatbot | GenomeGuide Agentic Pipeline |
+| Challenge | Generic LLM Chatbot | GenomeGuide V2 Agentic Pipeline |
 |---|---|---|
-| **Pathogenicity Classification** | Stochastic LLM guess (hallucinates 15–30% of the time) | **Deterministic ACMG Rule Engine** (Zero LLM involvement in clinical verdict) |
-| **Population Allele Frequencies** | Hallucinates or quotes outdated training weights | **Live Broad Institute gnomAD v4 GraphQL** API queries |
-| **Clinical Variant Consensus** | Unverified claims | **Live NCBI ClinVar API** (Star ratings, review status, conflicting submitter tracking) |
-| **Scientific Literature** | Fabricates fake PMIDs, authors, and journals | **Live NCBI Entrez E-Utilities PubMed RAG** with clickable, authentic PMIDs |
-| **Safety Guardrail** | Unchecked generative output | **Reflexive Adversarial Critic Agent** with automatic retry loop |
-| **Observability** | Black-box output | **Full LangSmith v2 execution tracing** & per-node latency telemetry |
+| **Pathogenicity Classification** | Stochastic LLM guess (hallucinates 15–30% of the time) | **Deterministic ClinGen Bayesian ACMG Engine** (`14+` rules, `+8/+4/+2/+1` vs `-8/-4/-1`, calibrated posterior) |
+| **Non-Canonical Splice & NMD Traps** | Treats any `+6del` or terminal truncation as pathogenic | **Canonical `±1,2` Splice Offset & 3' NMD-Escape Guard** via HGVS parser + Ensembl VEP exon indexing |
+| **Ancestry Allele-Frequency Bias** | Ignores ancestry-enriched common variants | **7-Population gnomAD v4 `GrpMax` Guard** (`AFR, AMR, ASJ, EAS, FIN, NFE, SAS`) for `BA1/BS1/PM2` |
+| **In-Silico & Domain Context** | Guessing missense/domain effects | **Live MyVariant.info + UniProt REST** (`AlphaMissense`, `REVEL`, `SpliceAI`, `PM1` domains) |
+| **VUS Dead Ends** | Stops at "Uncertain Significance" | **Zero-LLM Counterfactual VUS Gap Solver** computing exact evidence needed to reach `+6` or `-1` |
+| **Scientific Literature** | Fabricates fake PMIDs, authors, and journals | **Live NCBI Entrez E-Utilities PubMed RAG** with authentic PMIDs |
+| **Hallucination Guardrail** | Unchecked generative output | **Two-Stage Critic Auditor** (deterministic `NM_*`/AF/`PMID` assertions + LLM red-flag retry loop) |
+| **Multi-Variant Clinical Scale** | Single string only | **`POST /api/triage`** batch `.vcf` / HGVS priority ranker (`Pathogenic → Hot VUS → Benign`) |
 
 ---
 
 ## 3. End-to-End System Architecture
 
-GenomeGuide is designed as a distributed, observable multi-tier architecture separating the client presentation, HTTP streaming transport, state machine graph, deterministic rule computation, and live biomedical databases.
+GenomeGuide V2 separates HTTP streaming & batch triage transport, the LangGraph state machine, concurrent 5-API biomedical retrieval, deterministic Bayesian rule computation, and two-stage adversarial verification.
 
 ### Comprehensive Architecture Diagram
 
 ```mermaid
 flowchart TD
-    %% Styling definitions
-    classDef client fill:#fdfaf4,stroke:#4e8860,stroke-width:2px,color:#1a1814;
-    classDef api fill:#eef4fb,stroke:#2d5b8e,stroke-width:2px,color:#1a1814;
-    classDef state fill:#fbf4e6,stroke:#c8963c,stroke-width:2px,color:#1a1814;
-    classDef llm fill:#eef6f0,stroke:#3d6b47,stroke-width:2px,color:#1a1814;
-    classDef rule fill:#fee2e2,stroke:#b91c1c,stroke-width:2px,color:#1a1814;
-    classDef external fill:#1a1814,stroke:#7a776f,stroke-width:1px,color:#f5f0e4;
+    classDef client fill:#f8fafc,stroke:#0d9488,stroke-width:2px,color:#0f172a;
+    classDef api fill:#f1f5f9,stroke:#334155,stroke-width:1.5px,color:#0f172a;
+    classDef state fill:#fffbeb,stroke:#d97706,stroke-width:2px,color:#0f172a;
+    classDef llm fill:#f0fdfa,stroke:#0f766e,stroke-width:1.5px,color:#0f172a;
+    classDef rule fill:#fef2f2,stroke:#b91c1c,stroke-width:2px,color:#0f172a;
+    classDef external fill:#090d16,stroke:#475569,stroke-width:1px,color:#f8fafc;
 
-    subgraph CLIENT["1. Presentation Layer (Browser / React 19)"]
-        UI["AppDashboard / LandingPage<br/>Vite + Vanilla CSS Glassmorphism"]
-        Dna3D["3D Interactive DNA Simulation<br/>Three.js WebGL Canvas"]
-        SSEListener["SSE Stream Consumer<br/>ReadableStream TextDecoder"]
-        TraceUI["Pipeline Traces Visualizer<br/>Latency & Node I/O Inspector"]
+    subgraph CLIENT["1. Client Layer"]
+        UI["Single-Variant SSE Client & Batch VCF Triage UI"]
     end
 
-    subgraph PROXY["2. Transport & API Gateway Layer (FastAPI)"]
-        ViteProxy["Vite Dev Proxy :5173/api<br/>→ Target :8000"]
-        FastAPI["FastAPI App (:8000)<br/>CORS, Validation & Lifespan"]
-        SSEStream["StreamingResponse<br/>text/event-stream Protocol"]
-        REST["REST Endpoints<br/>/api/health · /api/examples · /api/eval-results"]
+    subgraph API["2. FastAPI Transport Layer (backend/main.py)"]
+        FastAPI["FastAPI App (:8000) · CORS & Lifespan"]
+        SSEStream["POST /api/analyze (SSE) · GET /api/analyze/stream"]
+        Triage["POST /api/triage (<=25 VCF / HGVS Priority Sorter)"]
+        REST["GET /api/health · /api/examples · /api/eval-results"]
     end
 
-    subgraph LANGGRAPH["3. Orchestration Engine (LangGraph State Machine)"]
-        StateChannel[("GenomeGuideState Channel<br/>Immutable TypedDict Context")]
-        
-        Parser["Node 1: Parser Agent<br/>Groq LLM + HGVS Regex Parser"]
-        
-        subgraph LOOKUP_GROUP["Concurrent Dual-RAG Fetching"]
-            ClinVarAgent["Node 2a: ClinVar Lookup<br/>NCBI E-Utilities Client"]
-            GnomadAgent["Node 2b: gnomAD Lookup<br/>Broad GraphQL Client"]
-            LitAgent["Node 2c: Literature RAG<br/>NCBI PubMed Search"]
+    subgraph LANGGRAPH["3. LangGraph State Machine (graph.py)"]
+        StateChannel[("GenomeGuideState TypedDict")]
+        Parser["Node 1: Parser Agent<br/>Groq LLM + Regex + Signed Splice Offset"]
+
+        subgraph LOOKUP_GROUP["Node 2: Concurrent 5-Source RAG (asyncio.gather)"]
+            ClinVarAgent["2a. ClinVar E-Utils"]
+            EnsemblAgent["2b. ensembl_client.py<br/>VEP Canonical + NMD Check"]
+            GnomadAgent["2c. gnomAD v4 GraphQL<br/>Global + 7 Populations"]
+            MyVarAgent["2d. myvariant_client.py<br/>AlphaMissense · REVEL · SpliceAI · UniProt"]
+            LitAgent["2e. literature_agent.py<br/>PubMed E-Utils"]
         end
-        
-        Classifier["Node 3: ACMG Classifier<br/>Deterministic Python Engine (Zero LLM)"]
-        Explainer["Node 4: Explainer Agent<br/>Groq LLaMA 3.1 Plain-English Synthesis"]
-        Critic{"Node 5: Adversarial Critic<br/>Fact Verification & Safety Check"}
+
+        subgraph CLASSIFIER["Node 3: Zero-LLM Deterministic Core (classifier_agent.py)"]
+            GrpMax["Alg 2: gnomAD GrpMax Ancestry Guard"]
+            Bayes["Alg 1: ClinGen Bayesian ACMG (14+ Rules + Splice/NMD Guard)"]
+            VUS["Alg 3: Counterfactual VUS Gap Solver"]
+            GrpMax --> Bayes --> VUS
+        end
+
+        Explainer["Node 4: Explainer Agent (Groq LPU)<br/>Patient-Friendly Clinical Synthesis"]
+        Critic{"Node 5: Critic Auditor<br/>Alg 4 Deterministic Checks + LLM Red-Flags"}
     end
 
-    subgraph EXTERNAL["4. Live Biomedical & AI External Services"]
-        GroqCloud["Groq Cloud LLaMA 3.1 / gpt-oss-120b<br/>Ultra-Low Latency Inference"]
-        NCBI_ClinVar["NCBI ClinVar API<br/>Variation IDs, Reviews & Submissions"]
-        Broad_gnomAD["Broad Institute gnomAD v4<br/>Population Allele Frequencies (AF)"]
-        NCBI_PubMed["NCBI PubMed Entrez API<br/>Peer-Reviewed Scientific Abstracts"]
-        LangSmith["LangSmith Cloud v2<br/>Distributed Traces & Run Monitoring"]
+    subgraph EXTERNAL["4. Live Biomedical & AI Services"]
+        GroqCloud["Groq Cloud (openai/gpt-oss-120b)"]
+        NCBI["NCBI ClinVar & PubMed E-Utils"]
+        Broad["Broad gnomAD v4 GraphQL"]
+        EnsemblAPI["Ensembl REST VEP"]
+        MyVarAPI["MyVariant.info + UniProt REST"]
+        LangSmith["LangSmith Cloud v2"]
     end
 
-    %% Client to API
-    UI -->|POST /api/analyze<br/>Payload: {variant}| ViteProxy
-    ViteProxy --> FastAPI
+    UI -->|POST /api/analyze| SSEStream
+    UI -->|POST /api/triage| Triage
     FastAPI --> SSEStream
-    SSEStream -.->|Server-Sent Events: progress, result| SSEListener
-    SSEListener --> UI
-    SSEListener --> TraceUI
+    FastAPI --> Triage
+    FastAPI --> REST
 
-    %% API to LangGraph
-    FastAPI -->|Initialize State & Compile Graph| StateChannel
-    StateChannel <--> Parser
-    
-    %% Parser Flow
-    Parser -->|Write: state['parsed']| StateChannel
-    Parser -.->|LLM HGVS Normalization| GroqCloud
-    
-    %% Concurrent Lookup
-    StateChannel --> ClinVarAgent
-    StateChannel --> GnomadAgent
-    StateChannel --> LitAgent
-    
-    ClinVarAgent -.->|REST esearch & esummary| NCBI_ClinVar
-    GnomadAgent -.->|GraphQL Query| Broad_gnomAD
-    LitAgent -.->|REST esearch & esummary| NCBI_PubMed
-    
-    ClinVarAgent -->|Write: state['clinvar_result']| StateChannel
-    GnomadAgent -->|Write: state['gnomad_result']| StateChannel
-    LitAgent -->|Write: state['literature_evidence']| StateChannel
-    
-    %% Classifier Flow
-    StateChannel --> Classifier
-    Classifier -->|Write: state['acmg_evidence']<br/>Pure Python Logic| StateChannel
-    
-    %% Explainer Flow
-    StateChannel --> Explainer
-    Explainer -.->|Patient-Centered Synthesis| GroqCloud
-    Explainer -->|Write: state['draft_explanation']| StateChannel
-    
-    %% Critic Flow
+    SSEStream -->|Init State| StateChannel
+    StateChannel --> Parser --> StateChannel
+    StateChannel --> ClinVarAgent & EnsemblAgent
+    ClinVarAgent -->|rsID & AF| GnomadAgent & MyVarAgent & LitAgent
+    ClinVarAgent & EnsemblAgent & GnomadAgent & MyVarAgent & LitAgent --> StateChannel
+
+    StateChannel --> GrpMax
+    VUS -->|acmg_evidence| StateChannel
+    StateChannel --> Explainer --> StateChannel
     StateChannel --> Critic
-    Critic -.->|Adversarial Factual Verification| GroqCloud
-    Critic -->|Write: state['critic_verdict']| StateChannel
-    
-    %% Conditional Loop
-    Critic -- "Passed = False & Retry < 2<br/>(Hallucination / Discrepancy Detected)" -->|Conditional Edge: Feedback Loop| Explainer
-    Critic -- "Passed = True<br/>(Evidence Grounded)" -->|Write: state['final_output']| StateChannel
-    
-    %% LangSmith Tracing
-    Parser -.->|@traceable Run Telemetry| LangSmith
-    Classifier -.->|@traceable Run Telemetry| LangSmith
-    Explainer -.->|@traceable Run Telemetry| LangSmith
-    Critic -.->|@traceable Run Telemetry| LangSmith
 
-    class UI,Dna3D,SSEListener,TraceUI client;
-    class ViteProxy,FastAPI,SSEStream,REST api;
+    Critic -- "passed == False & retry < 2" -->|Conditional Retry Edge| Explainer
+    Critic -- "passed == True" -->|final_output SSE result| UI
+
+    Triage -->|Batch Region POST| EnsemblAPI
+    Triage -->|Concurrent Scoring| Bayes
+
+    Parser -.-> GroqCloud
+    Explainer -.-> GroqCloud
+    Critic -.-> GroqCloud
+    ClinVarAgent & LitAgent -.-> NCBI
+    GnomadAgent -.-> Broad
+    EnsemblAgent -.-> EnsemblAPI
+    MyVarAgent -.-> MyVarAPI
+    StateChannel -.-> LangSmith
+
+    class UI client;
+    class FastAPI,SSEStream,Triage,REST api;
     class StateChannel state;
-    class Parser,Explainer,Critic,ClinVarAgent,GnomadAgent,LitAgent llm;
-    class Classifier rule;
-    class GroqCloud,NCBI_ClinVar,Broad_gnomAD,NCBI_PubMed,LangSmith external;
+    class Parser,Explainer,Critic,ClinVarAgent,EnsemblAgent,GnomadAgent,MyVarAgent,LitAgent llm;
+    class GrpMax,Bayes,VUS rule;
+    class GroqCloud,NCBI,Broad,EnsemblAPI,MyVarAPI,LangSmith external;
 ```
 
 ---
 
 ## 4. State Machine & Node-by-Node Data Flow (Input → Output)
 
-In LangGraph, execution state is preserved across nodes in a shared, typed dictionary called `GenomeGuideState`. Every node receives the current state, reads the upstream keys it requires, executes its logic, and returns a dictionary with updated keys that merge cleanly into the state.
+In LangGraph, execution state is preserved across nodes in a shared `TypedDict` called `GenomeGuideState` ([backend/state.py](file:///d:/Projects/GenomeGuide/backend/state.py)).
 
 ### Node Data Propagation Table
 
-| Node | Reads from State (Input Keys) | Operations & External Interactions | Writes to State (Output Keys) | Downstream Consumers |
+| Node | Reads from State | Operations & External Interactions | Writes to State | Downstream Consumers |
 | :--- | :--- | :--- | :--- | :--- |
-| **Node 1: Parser Agent** | `raw_variant_input` | Regex HGVS normalization; falls back to Groq LLaMA if notation is messy (e.g. `c.68_69del`). | `parsed`<br/>(gene, hgvs_c, hgvs_p, variant_type) | Node 2a, 2b, 2c, 3, 4 |
-| **Node 2a: ClinVar Lookup** | `parsed` | Queries NCBI ClinVar `esearch.fcgi` & `esummary.fcgi` for variant ID, star rating, expert status, and submitter consensus. | `clinvar_result`<br/>(found, variation_id, classification, stars, submitters, conflicting) | Node 3 (Classifier), Node 4 (Explainer), Node 5 (Critic) |
-| **Node 2b: gnomAD Lookup** | `parsed` | Queries Broad Institute gnomAD v4 GraphQL endpoint for population allele frequency ($AF$), allele count ($AC$), and sample size ($AN$). | `gnomad_result`<br/>(found, allele_frequency, allele_count, allele_number, dataset) | Node 3 (Classifier), Node 4 (Explainer), Node 5 (Critic) |
-| **Node 2c: Literature RAG** | `parsed` | Queries NCBI PubMed Entrez eUtils for peer-reviewed studies discussing the gene and mutation. Extracts PMIDs, titles, journals, and dates. | `literature_evidence`<br/>(list of PMIDs, titles, authors, journals, urls) | Node 4 (Explainer), Node 5 (Critic) |
-| **Node 3: ACMG Classifier** | `parsed`<br/>`clinvar_result`<br/>`gnomad_result` | **Deterministic Python rule engine (No LLM).** Evaluates PVS1 (null in LOF), PS3/PP5 (reputable consensus), PM2 (rare/absent in gnomAD), BA1 (common polymorphism), and BP6. Applies 2015 ACMG combination logic. | `acmg_evidence`<br/>(triggered_criteria, criteria_details, classification, confidence) | Node 4 (Explainer), Node 5 (Critic) |
-| **Node 4: Explainer Agent** | `parsed`<br/>`acmg_evidence`<br/>`clinvar_result`<br/>`gnomad_result`<br/>`literature_evidence`<br/>*(and `critic_verdict` if on retry)* | Prompts Groq LLaMA to write an empathetic, plain-English synthesis of the **already-made clinical verdict**. Mandates in-text citations for every retrieved PMID. | `draft_explanation`<br/>(Markdown text summary) | Node 5 (Critic) |
-| **Node 5: Adversarial Critic** | `draft_explanation`<br/>`acmg_evidence`<br/>`clinvar_result`<br/>`gnomad_result`<br/>`literature_evidence` | Adversarial LLM fact-checking pass. Scans draft against retrieved records: verifies classification match, confirms allele frequencies, checks PMID authenticity, and ensures no prescriptive medical orders. | `critic_verdict`<br/>(passed: bool, unsupported_claims: list)<br/>`critic_revision_count`: int | If passed: `final_output`<br/>If failed & retry < 2: loops back to Node 4 |
+| **Node 1: Parser Agent** | `raw_variant_input` | Groq LLM (`max_tokens=1200`) + regex fallback (`regex_parse_hgvs`). Extracts signed `splice_offset` and optional RefSeq `transcript_id`, enforcing `\|offset\| > 2` as `intronic`. | `parsed` (`gene, hgvs_c, hgvs_p, variant_type, splice_offset, transcript_id`) | Nodes 2, 3, 4, 5 |
+| **Node 2a: ClinVar** | `parsed` | Queries NCBI ClinVar `esearch.fcgi` & `esummary.fcgi` concurrently with Node 2b for variation ID, star rating (`0–4★`), submitters, conflict flag, dbSNP `rsid`, and fallback AF. | `clinvar_result` | Nodes 2c–2e, 3, 4, 5 |
+| **Node 2b: Ensembl VEP** | `parsed` | `ensembl_client.py`: GET `rest.ensembl.org/vep/human/hgvs/...` (`<= 5s` timeout, `None` fallback). Extracts MANE/canonical transcript, exon index, `±1,2` splice status, and 3' NMD-escape flag. | `ensembl_data` | Nodes 2d, 3, 4, 5 |
+| **Node 2c: gnomAD v4** | `parsed`, `rsid` | GraphQL `getVariantByRsid` / `getVariantById` querying exome + genome `ac`, `an`, and `populations { id ac an }` across 7 ancestries (`AFR, AMR, ASJ, EAS, FIN, NFE, SAS`), computing `grpmax_af` & `grpmax_pop`. | `gnomad_result` | Nodes 3, 4, 5 |
+| **Node 2d: MyVariant + UniProt** | `parsed`, `rsid`, `protein_start` | `myvariant_client.py`: queries `myvariant.info/v1/query` (`AlphaMissense`, `REVEL`, `SpliceAI` delta max) and `rest.uniprot.org` (protein length & functional domain boundaries for `PM1`). | `myvariant_data` | Nodes 3, 4 |
+| **Node 2e: PubMed RAG** | `parsed`, `rsid` | `literature_agent.py`: searches NCBI PubMed for `{gene}[Title/Abstract] AND (hgvs_c OR short_hgvs OR rsid)`, fetching up to 3 peer-reviewed PMIDs. | `literature_evidence` | Nodes 4, 5 |
+| **Node 3: Bayesian Classifier** | `parsed`, `clinvar_result`, `gnomad_result`, `ensembl_data`, `myvariant_data` | **Pure Python (Zero LLM).** Runs Algorithm 2 (`GrpMax` guard), Algorithm 1 (14+ ClinGen Bayesian criteria + splice/NMD guard + posterior), and Algorithm 3 (VUS counterfactual checklist). | `acmg_evidence` (`triggered_criteria, criteria_details, classification, confidence, bayesian_points, bayesian_posterior, criteria_points, vus_resolution_paths, in_silico_scores, protein_domains`) | Nodes 4, 5 |
+| **Node 4: Explainer Agent** | `parsed`, `acmg_evidence`, `clinvar_result`, `gnomad_result`, `ensembl_data`, `myvariant_data`, `literature_evidence`, `critic_verdict` | Prompts Groq (`max_tokens=1500`) to write a 250–350 word patient summary constrained strictly to retrieved evidence, citing verified PMIDs and VUS resolution steps. | `draft_explanation`, `explainer_retry_count` | Node 5 |
+| **Node 5: Critic Auditor** | `draft_explanation`, `acmg_evidence`, `clinvar_result`, `gnomad_result`, `ensembl_data`, `literature_evidence` | **Stage 1 (`_deterministic_audit`)**: verifies `NM_*` transcripts, `PMID` membership, and gnomAD AF (`±10%` tolerance). **Stage 2**: Groq LLM checks 6 clinical red flags. | `critic_verdict`, `final_output` | If `passed`: END; if `failed` & retries `< 2`: retry Node 4 |
 
 ---
 
-## 5. End-to-End Execution Walkthrough (Concrete Example)
+## 5. End-to-End Execution Walkthroughs (Detailed V2 Traces)
 
-Below is an authentic trace showing how the state transforms at each stage for **`BRCA1 c.68_69delAG`**:
+Below are three authentic step-by-step execution traces illustrating how V2 handles a canonical pathogenic frameshift, a V1 non-canonical splice trap fixed by V2, and a batch `.vcf` priority triage request.
 
-### Step 0: User Input (Client → FastAPI)
+---
+
+### Walkthrough A: Canonical Pathogenic Frameshift (`BRCA1 c.68_69delAG`)
+
+#### Step 0: Client Request → FastAPI SSE Stream
 ```json
+POST /api/analyze
 {
   "variant": "BRCA1 c.68_69delAG"
 }
 ```
-*FastAPI initializes `GenomeGuideState` with `raw_variant_input: "BRCA1 c.68_69delAG"` and dispatches `event: progress` (`step: "parsing"`).*
+FastAPI initializes `GenomeGuideState` with `raw_variant_input = "BRCA1 c.68_69delAG"`, emits `event: progress` (`step: "parsing"`), and invokes the compiled LangGraph state machine.
 
----
-
-### Step 1: Parser Agent Execution
-* The agent extracts gene symbol, cDNA coordinates, and mutation type:
+#### Step 1: Parser Agent (`parser_agent.py`)
+Extracts gene symbol, cDNA change, reading-frame shift (`len("AG") = 2`, `2 % 3 != 0` → `frameshift`), and confirms no intronic splice offset:
 ```json
 "parsed": {
   "gene": "BRCA1",
   "hgvs_c": "c.68_69delAG",
-  "hgvs_p": "p.Glu23fs",
+  "hgvs_p": null,
   "variant_type": "frameshift",
-  "normalized_hgvs": "BRCA1:c.68_69delAG"
+  "splice_offset": null,
+  "transcript_id": null
 }
 ```
-*Output merged into state $\rightarrow$ triggers concurrent lookups.*
 
----
+#### Step 2: Concurrent 5-Source Biomedical RAG (`lookup_agent.py`)
+**Phase 1 (`asyncio.gather`):** ClinVar E-Utils + Ensembl REST VEP run concurrently. ClinVar resolves Variation ID `17662` and dbSNP `rs80357914`.
+**Phase 2 (`asyncio.gather`):** Using `rs80357914`, gnomAD v4 GraphQL (7 populations), PubMed E-Utils, and MyVariant.info + UniProt REST run concurrently:
 
-### Step 2: Concurrent Multi-Source RAG Lookup
-#### 2a. NCBI ClinVar Live Query Result:
 ```json
 "clinvar_result": {
   "found": true,
@@ -236,123 +228,128 @@ Below is an authentic trace showing how the state transforms at each stage for *
   "classification": "Pathogenic",
   "review_status": "reviewed by expert panel",
   "star_rating": 3,
-  "submitters": 95,
+  "submitters": 98,
   "conflicting": false
-}
-```
-
-#### 2b. Broad Institute gnomAD v4 Live Query Result:
-```json
+},
 "gnomad_result": {
   "found": true,
-  "allele_frequency": 0.000115758,
+  "allele_frequency": 0.00011576,
   "allele_count": 169,
   "allele_number": 1459934,
-  "dataset": "gnomad_r4"
-}
-```
-
-#### 2c. NCBI PubMed Literature RAG Result:
-```json
-"literature_evidence": [
-  {
-    "pmid": "42676320",
-    "title": "BRCA1 Gene's Mutations And Hereditary Breast Cancer: Genetic, Biological...",
-    "journal": "Curr Issues Mol Biol",
-    "year": "2024",
-    "url": "https://pubmed.ncbi.nlm.nih.gov/42676320/"
-  },
-  {
-    "pmid": "40257527",
-    "title": "Genetic characterization of BRCA1 and BRCA2 variants in cancer...",
-    "journal": "Front Oncol",
-    "year": "2024",
-    "url": "https://pubmed.ncbi.nlm.nih.gov/40257527/"
+  "dataset": "gnomad_r4",
+  "grpmax_af": 0.0041585,
+  "grpmax_pop": "ASJ",
+  "populations": {
+    "AFR": 0.0,
+    "AMR": 0.00005,
+    "ASJ": 0.0041585,
+    "EAS": 0.0,
+    "FIN": 0.0,
+    "NFE": 0.0000331,
+    "SAS": 0.00005492
   }
+},
+"myvariant_data": {
+  "found": true,
+  "uniprot_id": "P38398",
+  "protein_length": 1863,
+  "protein_domains": [{ "name": "RING-type", "type": "Zinc finger", "start": 24, "end": 65 }],
+  "in_functional_domain": false
+},
+"literature_evidence": [
+  { "pmid": "42676320", "title": "...", "journal": "Curr Issues Mol Biol", "url": "https://pubmed.ncbi.nlm.nih.gov/42676320/" },
+  { "pmid": "40257527", "title": "...", "journal": "Front Oncol", "url": "https://pubmed.ncbi.nlm.nih.gov/40257527/" },
+  { "pmid": "39805914", "title": "...", "journal": "...", "url": "https://pubmed.ncbi.nlm.nih.gov/39805914/" }
 ]
 ```
 
----
-
-### Step 3: Deterministic ACMG Classifier Evaluation
-The rule engine computes criteria without any LLM intervention:
-* **PVS1**: Frameshift in *BRCA1* (known LOF tumor suppressor) $\rightarrow$ **Triggered (Very Strong)**
-* **PS3**: 95 submitters, 3-star expert panel review $\rightarrow$ **Triggered (Strong)**
-* **PM2**: Allele frequency ($0.011\% \approx 0.0001$) is near population threshold.
-* **Verdict**: $\text{PVS1} + \text{PS3} \longrightarrow$ **Likely Pathogenic / Pathogenic**
+#### Step 3: Zero-LLM Bayesian Classifier (`classifier_agent.py`)
+1. **Alg 2 (`GrpMax` Guard):** `ASJ GrpMax = 0.0041585` (`0.42%`) exceeds `0.01%`, so `PM2` is **not** triggered; however, because `BRCA1 c.68_69delAG` is a `3★` expert-panel unanimous ClinVar Pathogenic founder allele, `BS1` does not penalize it.
+2. **Alg 1 (Tavtigian Bayesian Points):**
+   - `PVS1 (+8)`: Frameshift null variant in LOF gene `BRCA1` (not in terminal NMD-escape region).
+   - `PS3 (+4)`: ClinVar `Pathogenic` (`3★`, `98` submitters, no conflicts).
+   - **Net Score:** $S = +8 + 4 = +12$ points $\implies P(\text{Path} \mid E) = 99.86\% \implies$ **`Pathogenic`** (`High` confidence).
 
 ```json
 "acmg_evidence": {
   "triggered_criteria": ["PVS1", "PS3"],
-  "criteria_details": {
-    "PVS1": "Null frameshift mutation in BRCA1 (known loss-of-function mechanism)",
-    "PS3": "ClinVar expert consensus with 95 independent submitters and 3-star review"
-  },
-  "classification": "Likely Pathogenic",
-  "confidence": "High"
+  "criteria_points": { "PVS1": 8, "PS3": 4 },
+  "bayesian_points": 12,
+  "bayesian_posterior": 0.9986,
+  "classification": "Pathogenic",
+  "confidence": "High",
+  "vus_resolution_paths": []
 }
 ```
 
----
-
-### Step 4: Explainer Agent Synthesis (LLM)
-Groq LLaMA 3.1 synthesizes a plain-English explanation grounded in the outputs above:
-```markdown
-### Genetic Variant Summary: BRCA1 c.68_69delAG
-This variant is a **frameshift mutation** located in the *BRCA1* tumor suppressor gene.
-
-- **Clinical Classification**: **Likely Pathogenic** based on ACMG/AMP criteria (PVS1, PS3).
-- **Mechanism**: The 2-base pair deletion disrupts the reading frame, creating a premature termination codon (p.Glu23fs) that triggers loss of normal BRCA1 protein function.
-- **Population Frequency**: Extremely rare in the general population, observed in only 169 of over 1.45 million alleles sequenced in gnomAD v4 (AF = 0.011%).
-- **Clinical Evidence**: 95 independent clinical laboratories have submitted this variant to NCBI ClinVar with unanimous pathogenic consensus (Review status: Reviewed by expert panel [3 stars]).
-- **Supporting Literature**: Documented in clinical oncology literature [PMID: 42676320], [PMID: 40257527].
-```
+#### Step 4 & 5: Explainer Synthesis → Two-Stage Critic Audit
+- **Attempt 1:** Explainer generates plain-English summary, but accidentally truncates `PMID 39805914` to `[PMID: 398059]`.
+- **Critic Stage 1 (`_deterministic_audit`):** Immediately catches `"Cited PMID '398059' is not present in retrieved PubMed literature_evidence."` without spending an LLM call, setting `passed = False`.
+- **Attempt 2 (Conditional Retry Edge):** Explainer regenerates with the exact rejected quote in `CRITIC FEEDBACK`, corrects the citation, and passes both deterministic assertions and LLM semantic verification (`passed = True`).
 
 ---
 
-### Step 5: Adversarial Critic Verification Pass
-The Critic checks the draft against the retrieved state:
-```json
-"critic_verdict": {
-  "passed": true,
-  "unsupported_claims": [],
-  "classification_matches": true,
-  "numbers_verified": true,
-  "citations_verified": true,
-  "retry_count": 0
-}
-```
-*Because `passed == true`, the state transitions directly to the final output payload.*
+### Walkthrough B: Non-Canonical Splice Trap Fixed by V2 (`NM_007294.4(BRCA1):c.5152+6del`)
+
+In V1, `c.5152+6del` falsely triggered `PVS1` and was misclassified as **Pathogenic** despite ClinVar ground truth being **VUS**. Here is the V2 trace:
+
+1. **Parser (`parser_agent.py`):** Extracts `transcript_id = "NM_007294.4"`, `splice_offset = +6`, and enforces `|offset| > 2` → `variant_type = "intronic"` (not canonical `splice`).
+2. **Concurrent RAG (`lookup_agent.py`):**
+   - **ClinVar:** Variation `4883931`, `Uncertain significance` (`1★`, `1` submitter).
+   - **Ensembl VEP (`NM_007294.4:c.5152+6del`):** `canonical_transcript = "NM_007294.4"`, `is_canonical_splice = False`, `nmd_escape = False`.
+   - **gnomAD v4:** Absent (`AF = 0.0`).
+   - **MyVariant.info:** No high SpliceAI delta (`SpliceAI < 0.80`).
+3. **Bayesian Classifier (`classifier_agent.py`):**
+   - `PVS1` is **blocked** because `abs(splice_offset) = 6 > 2` and `SpliceAI < 0.80`.
+   - `PM2 (+2)` triggers because the variant is absent from gnomAD v4.
+   - **Net Score:** $S = +2$ points $\implies P(\text{Path} \mid E) = 32.46\% \implies$ **`Variant of Uncertain Significance`** (`Low` confidence).
+4. **Counterfactual VUS Gap Solver (`_solve_vus_counterfactuals`):**
+   ```json
+   "vus_resolution_paths": [
+     {
+       "target": "Likely Pathogenic",
+       "points_needed": 4,
+       "direction": "pathogenic",
+       "options": [
+         "PS2 (+4): Confirmed de novo occurrence in patient (with parental testing)",
+         "PS3 (+4): Well-established functional assay demonstrating damaging effect",
+         "PM1 (+2) + PP1 (+1) + PP4 (+1): Hotspot domain + familial co-segregation + phenotype match"
+       ]
+     },
+     {
+       "target": "Likely Benign",
+       "points_needed": -3,
+       "direction": "benign",
+       "options": [
+         "BS3 (-4): Normal protein activity in a validated functional study",
+         "BS1 (-4) or BS2 (-4): Observed in healthy adult control cohort / ancestry population"
+       ]
+     }
+   ]
+   ```
+5. **Critic Auditor:** Verifies `NM_007294.4` transcript match, absence of fabricated PMIDs, and gnomAD cohort consistency → `passed = True`.
 
 ---
 
-### Step 6: SSE Stream Emits Final Result to Browser
-The client receives the complete JSON payload via the active HTTP SSE stream and renders:
-1. The **Pathogenicity Banner** (Likely Pathogenic, crimson accent, triggered chips: `PVS1`, `PS3`)
-2. The **Evidence Grid** (ClinVar 3-star rating, 95 submitters, gnomAD frequency bar)
-3. The **Literature Cards** (Clickable direct links to PubMed PMIDs `42676320` and `40257527`)
-4. The **Critic Badge** (Green verified pill: *Factually grounded — no hallucinations detected*)
-5. The **Execution Traces** (Inspectable latencies and JSON I/O per agent)
+### Walkthrough C: Batch `.vcf` / HGVS Clinical Priority Triage (`POST /api/triage`)
+
+1. Client submits up to 25 lines (`.vcf` tab/space coordinates or HGVS strings) to `POST /api/triage`.
+2. Genomic `.vcf` lines (e.g., `17 43094464 . G A`) are batch-resolved to transcripts & cDNA/protein HGVS via `POST https://rest.ensembl.org/vep/human/region`.
+3. Each variant runs concurrently (`asyncio.Semaphore(5)`) through ClinVar, gnomAD 7-population `GrpMax`, MyVariant/UniProt, and the zero-LLM Bayesian classifier (`classifier_node`).
+4. Results are sorted deterministically by clinical urgency:
+   **`Pathogenic`** (tier 0) $\rightarrow$ **`Likely Pathogenic`** (tier 1) $\rightarrow$ **`Hot VUS`** (`VUS` with `points >= 3` or `SpliceAI >= 0.20` or `AlphaMissense > 0.564` or `REVEL >= 0.644`, tier 2) $\rightarrow$ **`VUS`** (tier 3) $\rightarrow$ **`Likely Benign`** (tier 4) $\rightarrow$ **`Benign`** (tier 5).
 
 ---
 
-## 6. Dual-RAG Architecture
+## 6. Multi-Source 5-API Concurrent RAG Architecture
 
-GenomeGuide integrates both **Structured Genomic Databases** and **Unstructured Scientific Literature** via real-time concurrent APIs:
+GenomeGuide V2 retrieves live biomedical evidence concurrently via `httpx` (`asyncio.gather(..., return_exceptions=True)`):
 
-### 1. Structured RAG: NCBI ClinVar & Broad gnomAD v4
-- **ClinVar E-Utilities**: Queries `esearch.fcgi` and `esummary.fcgi` using exact `gene` and `hgvs_c` terms. Extracts:
-  - Official clinical classification (e.g., *Pathogenic*, *Likely benign*, *VUS*)
-  - ClinVar Review Status & Star Rating (0 to 4 stars)
-  - Submitter count and conflicting submission flags
-- **Broad Institute gnomAD v4 GraphQL**: Queries `https://gnomad.broadinstitute.org/api` for global population allele frequencies ($AF$), allele count ($AC$), and allele number ($AN$).
-
-### 2. Unstructured RAG: NCBI Entrez PubMed Literature Search
-- Queries real peer-reviewed papers via NCBI Entrez E-Utilities for the specific variant:
-  $$\text{Query} = \text{"{gene}[Title/Abstract] AND (\"{hgvs_c}\" OR \"{short_hgvs}\" OR \"{rsid}\")"}$$
-- Fetches top matching papers, extracts titles, lead authors, journals, publication years, and unique **PubMed IDs (PMIDs)**.
-- Injects these papers directly into the Explainer Agent's prompt context, mandating in-text citations (e.g., `[PMID: 42676320]`).
-- Renders direct clickable PubMed cards in the interactive web dashboard.
+1. **NCBI ClinVar E-Utilities (`lookup_agent.py`)**: Queries `esearch.fcgi` and `esummary.fcgi` for clinical classification, review status, star rating (`0–4★`), submitter count, conflict flags, dbSNP `rsID`, and ClinVar-recorded gnomAD AF.
+2. **Broad Institute gnomAD v4 GraphQL (`lookup_agent.py`)**: Queries `exome` and `genome` `ac`, `an`, and 7-ancestry `populations { id ac an }` (`AFR, AMR, ASJ, EAS, FIN, NFE, SAS`) to compute `grpmax_af` and `grpmax_pop`.
+3. **Ensembl REST VEP (`ensembl_client.py`)**: Queries `GET /vep/human/hgvs/{notation}?canonical=1&mane=1&numbers=1` (`<= 5.0s` timeout, `None` fallback) for canonical RefSeq/Ensembl transcript, exon numbering (`exon/total_exons`), canonical `±1,2` splice status, and 3' NMD-escape detection; also provides `POST /vep/human/region` for batch `.vcf` triage.
+4. **MyVariant.info + UniProt REST (`myvariant_client.py`)**: Concurrently queries `myvariant.info/v1/query` (`AlphaMissense`, `REVEL`, `SpliceAI` max delta) and `rest.uniprot.org/uniprotkb/search` (protein length & functional domain boundaries `Domain`, `Active site`, `Binding site`, `Zinc finger`, `Motif`, `Region` for `PM1`) with `<= 5.0s` timeout.
+5. **NCBI PubMed Literature RAG (`literature_agent.py`)**: Queries Entrez `esearch.fcgi` and `esummary.fcgi` for up to 3 peer-reviewed papers matching the gene, `hgvs_c`, or `rsid`.
 
 ---
 
@@ -378,18 +375,20 @@ $$S_{\text{ACMG}} = \sum_{c \in \text{Path}} w_c - \sum_{c \in \text{Benign}} w_
 
 ---
 
-## 8. Adversarial Critic Guardrail & Reflexive Retry
+## 8. Two-Stage Adversarial Critic Auditor & Reflexive Retry
 
-After the **Explainer Agent** generates a patient-facing summary, the output is routed through an adversarial **Critic Agent**. 
+After the **Explainer Agent** generates a patient-facing summary, [critic_agent.py](file:///d:/Projects/GenomeGuide/backend/agents/critic_agent.py) runs a two-stage verification gate:
 
-The Critic evaluates the draft against four strict clinical safety checks:
-1. **Classification Alignment**: Does the text claim the variant is *Pathogenic* when the ACMG engine classified it as *VUS* or *Benign*?
-2. **Numeric Accuracy**: Are gnomAD allele frequencies or ClinVar review star counts distorted?
-3. **Citation Integrity**: Are mentioned PMIDs matching the retrieved literature set?
-4. **Actionability Guardrail**: Does the explanation give direct prescriptive medical advice (prohibited) rather than recommending consultation with a certified genetic counselor?
+1. **Stage 1 — Deterministic Pre-LLM Python Assertions (`_deterministic_audit`)**:
+   - **Transcript Exactness**: Any quoted `NM_*` RefSeq transcript must match the verified Ensembl canonical/MANE transcript or input notation.
+   - **PMID Membership**: Every cited `PMID` in the draft must exist inside `state["literature_evidence"]`.
+   - **gnomAD Frequency Precision**: Any numeric allele frequency or `GrpMax` value stated in prose must match gnomAD `allele_frequency`, `grpmax_af`, or population values within `±10%` relative tolerance.
+   If Stage 1 catches a discrepancy, the Critic immediately rejects the draft (`passed = False`) without making an LLM call.
+2. **Stage 2 — LLM Semantic Red-Flag Verification**:
+   Checks for invented risk/penetrance percentages, classification drift, unwarranted family risk claims, ungrounded syndrome claims, fabricated statistics, or data contradictions.
 
 If any violation occurs:
-$$\text{Critic Verdict} = \{\text{"passed"}: \text{False}, \text{"reason"}: \text{"..."}\} \longrightarrow \text{Explainer Retry (max 2)}$$
+$$\text{Critic Verdict} = \{\text{"passed"}: \text{False}, \text{"unsupported\_claims"}: [\dots]\} \longrightarrow \text{Explainer Retry (max 2)}$$
 
 ---
 
@@ -467,23 +466,23 @@ event: progress
 data: {"step": "parsing", "label": "Parsing variant notation...", "agent": "Parser Agent"}
 
 event: progress
-data: {"step": "lookup", "label": "ClinVar, gnomAD & PubMed queried", "agent": "Database & Literature Agent"}
+data: {"step": "lookup", "label": "ClinVar, gnomAD, PubMed, Ensembl & MyVariant queried", "agent": "Database & Literature Agent"}
 
 event: progress
-data: {"step": "classifying", "label": "ACMG rules applied", "agent": "Classifier (deterministic)"}
+data: {"step": "classifying", "label": "ClinGen Bayesian ACMG rules applied", "agent": "Classifier (deterministic)"}
 
 event: progress
 data: {"step": "explaining", "label": "Explanation generated", "agent": "Explainer Agent"}
 
 event: progress
-data: {"step": "verifying", "label": "Critic verified — no hallucinations detected", "agent": "Critic Agent"}
+data: {"step": "verifying", "label": "Critic verified — numeric, transcript & PMID checks passed", "agent": "Critic Agent"}
 
 event: progress
 data: {"step": "complete", "label": "Analysis complete", "agent": "Pipeline"}
 ```
 
 ##### Event 2: `event: result`
-Emitted once the pipeline terminates and the Critic guardrail passes. Contains the complete, structured report payload:
+Emitted once the pipeline terminates and the Critic guardrail passes. Contains the complete V2 structured report payload:
 
 ```http
 event: result
@@ -492,9 +491,10 @@ data: {
   "parsed": {
     "gene": "BRCA1",
     "hgvs_c": "c.68_69delAG",
-    "hgvs_p": "p.Glu23fs",
+    "hgvs_p": null,
     "variant_type": "frameshift",
-    "normalized_hgvs": "BRCA1:c.68_69delAG"
+    "splice_offset": null,
+    "transcript_id": null
   },
   "clinvar": {
     "found": true,
@@ -502,95 +502,59 @@ data: {
     "classification": "Pathogenic",
     "review_status": "reviewed by expert panel",
     "star_rating": 3,
-    "submitters": 95,
+    "submitters": 98,
     "conflicting": false
   },
   "gnomad": {
     "found": true,
-    "allele_frequency": 0.000115758,
+    "allele_frequency": 0.00011576,
     "allele_count": 169,
     "allele_number": 1459934,
-    "dataset": "gnomad_r4"
+    "dataset": "gnomad_r4",
+    "grpmax_af": 0.0041585,
+    "grpmax_pop": "ASJ",
+    "populations": { "AFR": 0.0, "AMR": 0.00005, "ASJ": 0.0041585, "EAS": 0.0, "FIN": 0.0, "NFE": 0.0000331, "SAS": 0.00005492 }
+  },
+  "ensembl": {
+    "found": false,
+    "canonical_transcript": null,
+    "exon_number": null,
+    "total_exons": null,
+    "is_canonical_splice": null,
+    "nmd_escape": null,
+    "nmd_reason": null
   },
   "literature": [
     {
       "pmid": "42676320",
-      "title": "BRCA1 Gene's Mutations And Hereditary Breast Cancer: Genetic, Biological...",
+      "title": "BRCA1 Gene's Mutations And Hereditary Breast Cancer...",
       "journal": "Curr Issues Mol Biol",
-      "year": "2024",
       "url": "https://pubmed.ncbi.nlm.nih.gov/42676320/"
-    },
-    {
-      "pmid": "40257527",
-      "title": "Genetic characterization of BRCA1 and BRCA2 variants in cancer...",
-      "journal": "Front Oncol",
-      "year": "2024",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/40257527/"
     }
   ],
   "acmg": {
     "triggered_criteria": ["PVS1", "PS3"],
     "criteria_details": {
-      "PVS1": "Null frameshift mutation in BRCA1 (known loss-of-function mechanism)",
-      "PS3": "ClinVar expert consensus with 95 independent submitters and 3-star review"
+      "PVS1": "Frameshift null variant in BRCA1, a gene where loss-of-function is a well-established disease mechanism.",
+      "PS3": "ClinVar classification: 'Pathogenic' with 98 independent submitters and review status 'reviewed by expert panel' (3★)."
     },
-    "classification": "Likely Pathogenic",
-    "confidence": "High"
+    "classification": "Pathogenic",
+    "confidence": "High",
+    "bayesian_points": 12,
+    "bayesian_posterior": 0.9986,
+    "criteria_points": { "PVS1": 8, "PS3": 4 },
+    "vus_resolution_paths": [],
+    "in_silico_scores": { "alphamissense": null, "alphamissense_class": null, "revel": null, "spliceai": null },
+    "protein_domains": { "uniprot_id": "P38398", "protein_length": 1863, "protein_pos": null, "domains": [...], "matched_domain": null }
   },
-  "explanation": "### Genetic Variant Summary: BRCA1 c.68_69delAG\n\nThis variant is a frameshift deletion...",
+  "explanation": "### Genetic Variant Summary: BRCA1 c.68_69delAG...",
   "critic": {
     "passed": true,
     "unsupported_claims": [],
-    "retry_count": 0
+    "retry_count": 1
   },
-  "traces": [
-    {
-      "agent": "Parser Agent",
-      "step": "HGVS Extraction & Normalization",
-      "type": "LLM (Groq LPU)",
-      "status": "success",
-      "duration_ms": 280,
-      "inputs": { "raw_input": "BRCA1 c.68_69delAG" },
-      "outputs": { "gene": "BRCA1", "hgvs_c": "c.68_69delAG", "variant_type": "frameshift" }
-    },
-    {
-      "agent": "Lookup Agent",
-      "step": "ClinVar, gnomAD & PubMed Concurrent RAG",
-      "type": "Multi-API Async Retrieval",
-      "status": "success",
-      "duration_ms": 850,
-      "inputs": { "gene": "BRCA1", "hgvs_c": "c.68_69delAG" },
-      "outputs": { "clinvar_found": true, "clinvar_stars": 3, "gnomad_af": 0.0001157, "pubmed_articles": 2 }
-    },
-    {
-      "agent": "ACMG Classifier",
-      "step": "Deterministic Pathogenicity Engine",
-      "type": "Deterministic Rules (No LLM)",
-      "status": "success",
-      "duration_ms": 12,
-      "inputs": { "variant_type": "frameshift", "clinvar": true, "gnomad": true },
-      "outputs": { "classification": "Likely Pathogenic", "triggered_criteria": ["PVS1", "PS3"] }
-    },
-    {
-      "agent": "Explainer Agent",
-      "step": "Patient Communication Synthesis",
-      "type": "LLM Generation",
-      "status": "success",
-      "duration_ms": 1400,
-      "inputs": { "acmg_classification": "Likely Pathogenic", "pubmed_cited": 2 },
-      "outputs": { "explanation_length_chars": 1240 }
-    },
-    {
-      "agent": "Critic Agent",
-      "step": "Reflexive Hallucination Guardrail",
-      "type": "LLM Verification Loop",
-      "status": "verified",
-      "duration_ms": 520,
-      "inputs": { "claims_checked": "draft_explanation vs state" },
-      "outputs": { "passed": true, "unsupported_claims": [], "retries": 0 }
-    }
-  ],
-  "total_latency_ms": 3062
+  "traces": [...],
+  "total_latency_ms": 3450
 }
 ```
 
@@ -619,7 +583,47 @@ Convenience endpoint for testing with `curl`, browser address bars, or SSE debug
 
 ---
 
-### 3. Health & Service Status (`GET /api/health`)
+### 3. Batch Clinical Triage (`POST /api/triage`)
+
+Accepts up to `25` non-comment lines (`.vcf` `chr pos id ref alt` coordinates or HGVS strings), batch-resolves genomic coordinates via Ensembl VEP region POST, runs concurrent ClinVar + gnomAD + MyVariant + Bayesian ACMG scoring (`asyncio.Semaphore(5)`), and returns priority-sorted clinical triage results (`Pathogenic` → `Likely Pathogenic` → `Hot VUS` → `VUS` → `Likely Benign` → `Benign`).
+
+- **Request Body**:
+  ```json
+  {
+    "lines": [
+      "BRCA1 c.68_69delAG",
+      "NM_007294.4(BRCA1):c.5152+6del",
+      "17 43094464 . G A"
+    ]
+  }
+  ```
+- **Response Body**:
+  ```json
+  {
+    "total": 3,
+    "latency_ms": 1840,
+    "summary": { "pathogenic": 1, "likely_pathogenic": 0, "hot_vus": 0, "vus": 1, "likely_benign": 0, "benign": 1 },
+    "results": [
+      {
+        "input": "BRCA1 c.68_69delAG",
+        "gene": "BRCA1",
+        "hgvs_c": "c.68_69delAG",
+        "classification": "Pathogenic",
+        "triage_tier": "Pathogenic",
+        "hot_vus": false,
+        "bayesian_points": 12,
+        "bayesian_posterior": 0.9986,
+        "triggered_criteria": ["PVS1", "PS3"],
+        "grpmax_af": 0.0041585,
+        "grpmax_pop": "ASJ"
+      }
+    ]
+  }
+  ```
+
+---
+
+### 4. Health & Service Status (`GET /api/health`)
 
 Verifies that the FastAPI application is alive and external API credentials are configured.
 
@@ -630,7 +634,7 @@ Verifies that the FastAPI application is alive and external API credentials are 
   ```json
   {
     "status": "ok",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "groq_configured": true,
     "ncbi_key_configured": false
   }
@@ -781,41 +785,27 @@ GenomeGuide V2 was benchmarked across **300 adversarial and ClinVar variants** s
 GenomeGuide/
 ├── backend/
 │   ├── agents/
-│   │   ├── classifier_agent.py    # Deterministic ACMG/AMP rule engine
-│   │   ├── critic_agent.py        # Adversarial guardrail & hallucination verifier
-│   │   ├── explainer_agent.py     # Patient-facing plain-English generation
-│   │   ├── literature_agent.py   # NCBI Entrez PubMed E-Utilities RAG
-│   │   ├── lookup_agent.py        # ClinVar API & gnomAD GraphQL integrations
-│   │   └── parser_agent.py        # HGVS nomenclature regex & LLM parser
+│   │   ├── classifier_agent.py    # Zero-LLM ClinGen Bayesian ACMG engine + VUS gap solver
+│   │   ├── critic_agent.py        # Two-stage deterministic (NM_*/AF/PMID) + LLM auditor
+│   │   ├── ensembl_client.py      # Async Ensembl VEP HGVS & batch region client (+ NMD check)
+│   │   ├── explainer_agent.py     # Patient-facing plain-English synthesis (Groq LPU)
+│   │   ├── literature_agent.py    # NCBI Entrez PubMed E-Utilities RAG
+│   │   ├── lookup_agent.py        # Concurrent ClinVar, gnomAD 7-pop GrpMax, VEP, MyVariant & PubMed
+│   │   ├── myvariant_client.py    # Async MyVariant.info (AlphaMissense/REVEL/SpliceAI) + UniProt
+│   │   └── parser_agent.py        # HGVS parser + signed splice offset extractor
 │   ├── eval/
-│   │   ├── build_test_set.py      # ClinVar test set extraction harness
-│   │   ├── eval_results.json      # Pre-computed benchmark results (50 variants)
-│   │   ├── run_eval.py            # Automated evaluation execution script
-│   │   └── test_set.json          # 112 multi-gene ClinVar test cases
+│   │   ├── build_test_set.py      # 300-variant 4-bucket stress test builder
+│   │   ├── eval_results.json      # V2 empirical benchmark results (300 variants, ECE, per-bucket)
+│   │   ├── run_eval.py            # Multi-bucket evaluation runner (--live or deterministic cached)
+│   │   └── test_set.json          # 300 adversarial & ClinVar test variants
 │   ├── graph.py                   # LangGraph state machine definition & conditional edges
-│   ├── main.py                    # FastAPI application, SSE streaming & telemetry
-│   ├── state.py                   # GenomeGuideState TypedDict definition
-│   ├── requirements.txt           # Python dependencies (LangGraph, FastAPI, Groq, etc.)
+│   ├── main.py                    # FastAPI app, /api/analyze SSE & /api/triage batch endpoint
+│   ├── state.py                   # Extended GenomeGuideState V2 TypedDict definitions
+│   ├── requirements.txt           # Pure-Python dependencies (Render 512MB safe)
 │   └── .env.example               # Backend environment variable template
-├── frontend/
-│   ├── src/
-│   │   ├── api/
-│   │   │   └── genomeguide.js     # Frontend API client (SSE listener & endpoints)
-│   │   ├── components/
-│   │   │   ├── DnaDoubleHelix.jsx # Three.js 3D double-strand DNA molecular simulation
-│   │   │   ├── Navbar.jsx         # Header & navigation bar
-│   │   │   └── ResultsReport.jsx  # Variant report component
-│   │   ├── hooks/
-│   │   │   └── useVariantAnalysis.js # Reactive hook for SSE streaming state
-│   │   ├── pages/
-│   │   │   ├── AppDashboard.jsx   # Main workstation dashboard (Analyzer, Traces, Eval)
-│   │   │   └── LandingPage.jsx    # Editorial clinical landing page with 3D DNA hero
-│   │   ├── App.jsx                # React router & global context
-│   │   ├── index.css              # Custom warm-sand & clinical sage CSS design system
-│   │   └── main.jsx               # React entry point
-│   ├── package.json               # Frontend dependencies (React 19, Three.js, Lucide)
-│   └── vite.config.js             # Vite configuration with /api reverse proxy
-└── README.md                      # Comprehensive technical documentation
+├── frontend/                      # React 19 + Vite client application
+├── ARCHITECTURE.md                # Deep-dive system architecture, state schemas & traces
+└── README.md                      # Technical overview, benchmarks & API reference
 ```
 
 ---
@@ -858,10 +848,9 @@ GROQ_API_KEY=gsk_your_groq_api_key_here
 GROQ_MODEL=openai/gpt-oss-120b
 
 # Optional: LangSmith Cloud Tracing
-LANGCHAIN_TRACING_V2=true
-LANGCHAIN_ENDPOINT=https://api.smith.langchain.com
-LANGCHAIN_API_KEY=lsv2_pt_your_langsmith_key_here
-LANGCHAIN_PROJECT=GenomeGuide
+LANGSMITH_TRACING=true
+LANGSMITH_API_KEY=lsv2_pt_your_langsmith_key_here
+LANGSMITH_PROJECT=GenomeGuide
 
 # Optional: NCBI E-Utilities API Key (boosts rate limit from 3 to 10 req/s)
 NCBI_API_KEY=your_ncbi_key_here
@@ -891,14 +880,17 @@ npm run dev
 
 ---
 
-### Step 3: Run the Empirical Evaluation Suite
+### Step 3: Run the 300-Variant Multi-Bucket Evaluation Suite
 
-To reproduce the benchmark metrics on held-out ClinVar variants:
+To reproduce the 4-bucket stress benchmark metrics (`eval/eval_results.json`):
 ```bash
 cd backend
 python eval/run_eval.py
+
+# Optional: query live ClinVar / gnomAD / Ensembl / MyVariant endpoints for real ClinVar IDs
+python eval/run_eval.py --live
 ```
-This will query live ClinVar and gnomAD endpoints for the benchmark variants, compute the confusion matrix, and output accuracy and directional safety metrics.
+This evaluates all 300 variants across the Canonical, Non-Canonical Splice/NMD, Ancestry `GrpMax`, and Conflicting/VUS buckets, computing per-bucket accuracy, confusion matrix, directional errors, and Expected Calibration Error (ECE).
 
 ---
 
@@ -906,7 +898,7 @@ This will query live ClinVar and gnomAD endpoints for the benchmark variants, co
 
 > ⚠️ **IMPORTANT CLINICAL NOTICE**
 > 
-> GenomeGuide is an **academic research and educational technology demonstration** implementing a 5-criterion subset of the 28 criteria defined in the 2015 ACMG/AMP variant classification framework.
+> GenomeGuide V2 is an **academic research and educational technology demonstration** implementing a 14+-criterion Tavtigian/ClinGen Bayesian subset of the 28-criterion ACMG/AMP variant classification framework.
 > 
 > - It is **NOT** a certified medical device, laboratory developed test (LDT), or diagnostic instrument.
 > - It is **NOT** FDA-cleared, CE-marked, or CAP/CLIA validated.
