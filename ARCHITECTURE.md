@@ -274,7 +274,7 @@ class ClinVarResult(TypedDict):
     conflicting: bool              # True if conflicting submissions exist
 ```
 
-#### `GnomADResult`
+#### Extended `GnomADResult` & `ACMGEvidence` (`backend/state.py` — V2)
 ```python
 class GnomADResult(TypedDict):
     found: bool
@@ -282,15 +282,24 @@ class GnomADResult(TypedDict):
     allele_count: Optional[int]        # AC (observed mutant alleles)
     allele_number: Optional[int]       # AN (total alleles sequenced)
     dataset: str                       # "gnomad_r4" or "gnomad_clinvar_record"
+    grpmax_af: Optional[float]         # V2: max AF across 7 sub-populations
+    grpmax_pop: Optional[str]          # V2: e.g. "SAS" | "ASJ" | "NFE"
+    populations: Optional[dict]        # V2: {AFR, AMR, ASJ, EAS, FIN, NFE, SAS}
 ```
 
 #### `ACMGEvidence`
 ```python
 class ACMGEvidence(TypedDict):
-    triggered_criteria: List[str]      # e.g. ["PVS1", "PS3"]
+    triggered_criteria: List[str]      # V2: up to 14+ ClinGen criteria
     criteria_details: Dict[str, str]   # Criterion -> rationale explanation
-    classification: str                # Pathogenic | Likely Pathogenic | VUS | Likely Benign | Benign
+    classification: str                # Pathogenic | Likely Pathogenic | Variant of Uncertain Significance | Likely Benign | Benign
     confidence: str                    # High | Moderate | Low
+    bayesian_points: int               # V2: Tavtigian net score (-10 .. +12+)
+    bayesian_posterior: float          # V2: calibrated pathogenicity posterior
+    criteria_points: Dict[str, int]    # V2: per-criterion signed point weights
+    vus_resolution_paths: List[Dict]   # V2: minimal evidence combos to flip VUS
+    in_silico_scores: Dict             # V2: AlphaMissense, REVEL, SpliceAI
+    protein_domains: Dict              # V2: UniProt functional domains & residue position
 ```
 
 #### `CriticVerdict`
@@ -588,9 +597,10 @@ GenomeGuide uses **Server-Sent Events (SSE)** over standard HTTP. SSE offers dis
 | :--- | :--- | :--- | :--- | :--- |
 | `POST` | `/api/analyze` | Initiates pipeline analysis & streams SSE progress | JSON Body | `text/event-stream` |
 | `GET` | `/api/analyze/stream` | Streams SSE progress via URL query parameter | Query String | `text/event-stream` |
+| `POST` | `/api/triage` | Batch clinical triage for up to 25 `.vcf` or HGVS lines | JSON Body | `application/json` |
 | `GET` | `/api/health` | Service health, version & API credentials check | None | `application/json` |
 | `GET` | `/api/examples` | Curated clinical reference variants catalog | None | `application/json` |
-| `GET` | `/api/eval-results` | Accuracy benchmarks on 50 held-out ClinVar test cases | None | `application/json` |
+| `GET` | `/api/eval-results` | Accuracy benchmarks on 300 multi-bucket stress cases | None | `application/json` |
 
 ---
 

@@ -1,22 +1,27 @@
 """
-Agent 2 — Database Lookup Agent
-Calls ClinVar (NCBI E-utilities) and gnomAD (public GraphQL) APIs.
-NO LLM involved — pure async HTTP calls.
+Agent 2 — Database Lookup Agent (V2)
+Concurrently queries ClinVar (NCBI E-utilities), gnomAD v4 (Global + 7 Populations),
+PubMed Literature RAG, Ensembl VEP (canonical transcript + splice + NMD check),
+and MyVariant.info + UniProt (AlphaMissense, REVEL, SpliceAI, protein domains).
+NO LLM involved — pure async HTTP calls via httpx.
 """
 import os
-import re
 import logging
 import asyncio
 import httpx
 from typing import Optional
+
 from state import GenomeGuideState, ClinVarResult, GnomADResult
 from agents.literature_agent import search_pubmed_literature
-
+from agents.ensembl_client import lookup_ensembl_vep
+from agents.myvariant_client import lookup_myvariant_and_uniprot
 
 logger = logging.getLogger(__name__)
 
 CLINVAR_BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
 GNOMAD_BASE  = "https://gnomad.broadinstitute.org/api"
+
+TARGET_POPULATIONS = ("AFR", "AMR", "ASJ", "EAS", "FIN", "NFE", "SAS")
 
 # Map review status strings to star ratings
 REVIEW_STAR_MAP = {
@@ -54,8 +59,6 @@ async def _clinvar_search(gene: str, hgvs_c: str, client: httpx.AsyncClient) -> 
         if ids:
             return ids[0]
 
-        # Second attempt: search by gene + hgvs_c without position
-        # Try a broader search with just the transcript notation
         params2 = {
             "db": "clinvar",
             "term": f"{gene}[gene] AND {hgvs_c}[All Fields]",
@@ -75,8 +78,8 @@ async def _clinvar_search(gene: str, hgvs_c: str, client: httpx.AsyncClient) -> 
         return None
 
 
-async def _clinvar_summary(variation_id: str, client: httpx.AsyncClient) -> Optional[ClinVarResult]:
-    """Fetch esummary for a ClinVar variation_id and parse into ClinVarResult."""
+async def _clinvar_summary(variation_id: str, client: httpx.AsyncClient):
+    """Fetch esummary for a ClinVar variation_id and parse into (ClinVarResult, rsid, gnomad_af)."""
     ncbi_key = os.getenv("NCBI_API_KEY", "")
     params = {
         "db": "clinvar",
@@ -93,11 +96,10 @@ async def _clinvar_summary(variation_id: str, client: httpx.AsyncClient) -> Opti
 
         result = data.get("result", {})
         if not result or variation_id not in result:
-            return None
+            return None, None, None
 
         doc = result[variation_id]
 
-        # Extract classification
         germline = doc.get("germline_classification", {})
         classification = (
             germline.get("description")
@@ -105,7 +107,6 @@ async def _clinvar_summary(variation_id: str, client: httpx.AsyncClient) -> Opti
             or "Unknown"
         )
 
-        # Extract review status
         review_status = (
             germline.get("review_status")
             or doc.get("clinical_significance", {}).get("review_status")
@@ -113,7 +114,6 @@ async def _clinvar_summary(variation_id: str, client: httpx.AsyncClient) -> Opti
         ).lower()
         star_rating = REVIEW_STAR_MAP.get(review_status, 0)
 
-        # Count submitters
         submitters = 0
         supporting_submissions = doc.get("supporting_submissions", {})
         if supporting_submissions:
@@ -122,7 +122,6 @@ async def _clinvar_summary(variation_id: str, client: httpx.AsyncClient) -> Opti
 
         conflicting = "conflict" in review_status
 
-        # Extract dbSNP rsID and ClinVar-catalogued gnomAD frequency
         rsid = None
         gnomad_af = None
         variation_set = doc.get("variation_set", [{}])
@@ -183,7 +182,7 @@ async def lookup_clinvar(gene: str, hgvs_c: str) -> ClinVarResult:
 
 
 # ---------------------------------------------------------------------------
-# gnomAD Live GraphQL
+# gnomAD Live GraphQL (Global + 7 Sub-Populations)
 # ---------------------------------------------------------------------------
 GNOMAD_QUERY_RSID = """
 query getVariantByRsid($rsid: String!, $dataset: DatasetId!) {
@@ -192,10 +191,20 @@ query getVariantByRsid($rsid: String!, $dataset: DatasetId!) {
     exome {
       ac
       an
+      populations {
+        id
+        ac
+        an
+      }
     }
     genome {
       ac
       an
+      populations {
+        id
+        ac
+        an
+      }
     }
   }
 }
@@ -208,60 +217,121 @@ query getVariantById($variantId: String!, $dataset: DatasetId!) {
     exome {
       ac
       an
+      populations {
+        id
+        ac
+        an
+      }
     }
     genome {
       ac
       an
+      populations {
+        id
+        ac
+        an
+      }
     }
   }
 }
 """
 
 
-async def lookup_gnomad(gene: str, hgvs_c: str, rsid: Optional[str] = None, fallback_af: Optional[float] = None) -> GnomADResult:
+def _compute_population_stats(exome: dict, genome: dict) -> tuple[dict, Optional[float], Optional[str]]:
     """
-    Query gnomAD v4 GraphQL API dynamically for real allele frequencies.
-    Uses rsID if resolved from ClinVar, otherwise falls back to ClinVar-recorded gnomAD AF,
-    or reports absent (frequency = 0.0) for ultra-rare variants.
+    Aggregate population AC/AN across gnomAD v4 exome & genome for the 7 major ancestries
+    (AFR, AMR, ASJ, EAS, FIN, NFE, SAS) and compute GrpMax AF + population.
     """
-    # 1. Try querying live gnomAD GraphQL via rsID
+    pop_ac = {p: 0 for p in TARGET_POPULATIONS}
+    pop_an = {p: 0 for p in TARGET_POPULATIONS}
+
+    for source in (exome or {}, genome or {}):
+        for entry in source.get("populations") or []:
+            pid = (entry.get("id") or "").upper()
+            if pid in pop_ac:
+                pop_ac[pid] += int(entry.get("ac") or 0)
+                pop_an[pid] += int(entry.get("an") or 0)
+
+    populations = {}
+    for pid in TARGET_POPULATIONS:
+        an = pop_an[pid]
+        if an > 0:
+            populations[pid] = round(float(pop_ac[pid]) / float(an), 8)
+        elif (exome or {}).get("populations") or (genome or {}).get("populations"):
+            populations[pid] = 0.0
+
+    if not populations:
+        return {}, None, None
+
+    grpmax_pop = max(populations, key=lambda k: populations[k])
+    grpmax_af = populations[grpmax_pop]
+    return populations, grpmax_af, grpmax_pop
+
+
+async def lookup_gnomad(
+    gene: str,
+    hgvs_c: str,
+    rsid: Optional[str] = None,
+    fallback_af: Optional[float] = None,
+    variant_id: Optional[str] = None,
+) -> GnomADResult:
+    """
+    Query gnomAD v4 GraphQL API dynamically for global & 7-population allele frequencies.
+    Uses rsID or variant_id if available, otherwise falls back to ClinVar-recorded AF,
+    or reports absent (frequency = 0.0).
+    """
+    query_payload = None
     if rsid:
+        query_payload = {
+            "query": GNOMAD_QUERY_RSID,
+            "variables": {"rsid": rsid, "dataset": "gnomad_r4"},
+        }
+    elif variant_id:
+        query_payload = {
+            "query": GNOMAD_QUERY_VID,
+            "variables": {"variantId": variant_id, "dataset": "gnomad_r4"},
+        }
+
+    if query_payload:
         try:
             async with httpx.AsyncClient() as client:
                 r = await client.post(
                     GNOMAD_BASE,
-                    json={
-                        "query": GNOMAD_QUERY_RSID,
-                        "variables": {"rsid": rsid, "dataset": "gnomad_r4"}
-                    },
+                    json=query_payload,
                     headers={"Content-Type": "application/json"},
                     timeout=15.0,
                 )
                 if r.status_code == 200:
                     data = r.json()
-                    variant_data = data.get("data", {}).get("variant")
+                    variant_data = (data.get("data") or {}).get("variant")
                     if variant_data:
                         exome  = variant_data.get("exome") or {}
                         genome = variant_data.get("genome") or {}
 
-                        # Prefer exome if non-null, else genome
                         source = exome if (exome.get("an") or 0) > 0 else genome
                         ac = source.get("ac") or 0
                         an = source.get("an") or 0
                         af = (float(ac) / float(an)) if an > 0 else 0.0
 
-                        logger.info(f"[Lookup] gnomAD live hit for {rsid}: variantId={variant_data.get('variantId')}, ac={ac}, an={an}, af={af:.6f}")
+                        populations, grpmax_af, grpmax_pop = _compute_population_stats(exome, genome)
+
+                        logger.info(
+                            f"[Lookup] gnomAD live hit ({rsid or variant_id}): "
+                            f"af={af:.6f}, grpmax={grpmax_af} ({grpmax_pop})"
+                        )
                         return GnomADResult(
                             found=True,
                             allele_frequency=float(af),
                             allele_count=int(ac),
                             allele_number=int(an),
                             dataset="gnomad_r4",
+                            grpmax_af=grpmax_af,
+                            grpmax_pop=grpmax_pop,
+                            populations=populations or None,
                         )
         except Exception as e:
-            logger.warning(f"[Lookup] gnomAD live query error for {rsid}: {e}")
+            logger.warning(f"[Lookup] gnomAD live query error for {rsid or variant_id}: {e}")
 
-    # 2. If live GraphQL query didn't return variant, check ClinVar-catalogued gnomAD frequency
     if fallback_af is not None:
         logger.info(f"[Lookup] gnomAD using ClinVar-catalogued AF for {gene} {hgvs_c}: {fallback_af}")
         return GnomADResult(
@@ -270,9 +340,11 @@ async def lookup_gnomad(gene: str, hgvs_c: str, rsid: Optional[str] = None, fall
             allele_count=None,
             allele_number=None,
             dataset="gnomad_clinvar_record",
+            grpmax_af=float(fallback_af),
+            grpmax_pop=None,
+            populations=None,
         )
 
-    # 3. Truly absent / novel variant in population database
     logger.info(f"[Lookup] gnomAD: variant {gene} {hgvs_c} is absent from population databases (PM2 rare/absent)")
     return GnomADResult(
         found=False,
@@ -280,6 +352,9 @@ async def lookup_gnomad(gene: str, hgvs_c: str, rsid: Optional[str] = None, fall
         allele_count=0,
         allele_number=None,
         dataset="gnomad_r4",
+        grpmax_af=0.0,
+        grpmax_pop=None,
+        populations=None,
     )
 
 
@@ -287,38 +362,92 @@ async def lookup_gnomad(gene: str, hgvs_c: str, rsid: Optional[str] = None, fall
 # LangGraph node
 # ---------------------------------------------------------------------------
 async def lookup_node_async(state: GenomeGuideState) -> dict:
-    """Async LangGraph node: parallel ClinVar + gnomAD lookup using real live APIs."""
+    """Async LangGraph node: concurrent ClinVar + gnomAD + PubMed + Ensembl + MyVariant lookup."""
     if state.get("parse_error") or not state.get("parsed"):
-        return {"clinvar_result": None, "gnomad_result": None}
+        return {
+            "clinvar_result": None,
+            "gnomad_result": None,
+            "literature_evidence": None,
+            "ensembl_data": None,
+            "myvariant_data": None,
+        }
 
     parsed = state["parsed"]
     gene   = parsed["gene"]
     hgvs_c = parsed["hgvs_c"]
+    hgvs_p = parsed.get("hgvs_p")
+    transcript_id = parsed.get("transcript_id")
 
-    logger.info(f"[Lookup] Live querying ClinVar + gnomAD + PubMed for {gene} {hgvs_c}")
+    logger.info(f"[Lookup] Concurrent V2 RAG query for {gene} {hgvs_c}")
 
-    # Query ClinVar first to obtain clinical assertions, dbSNP rsID, and gnomAD record
-    clinvar_result, rsid, gnomad_af = await lookup_clinvar_full(gene, hgvs_c)
+    # Phase 1: ClinVar + Ensembl VEP concurrently (ClinVar yields rsID & fallback AF)
+    clinvar_task = lookup_clinvar_full(gene, hgvs_c)
+    ensembl_task = lookup_ensembl_vep(gene, hgvs_c, transcript_id=transcript_id)
+    phase1 = await asyncio.gather(clinvar_task, ensembl_task, return_exceptions=True)
 
-    # Query gnomAD GraphQL and NCBI PubMed literature in parallel
+    if isinstance(phase1[0], Exception):
+        logger.warning(f"[Lookup] ClinVar phase1 exception: {phase1[0]}")
+        clinvar_result = ClinVarResult(
+            found=False, variation_id=None, classification=None,
+            review_status=None, star_rating=0, submitters=0, conflicting=False
+        )
+        rsid, gnomad_af = None, None
+    else:
+        clinvar_result, rsid, gnomad_af = phase1[0]
+
+    ensembl_data = None if isinstance(phase1[1], Exception) else phase1[1]
+    protein_pos = ensembl_data.get("protein_start") if ensembl_data else None
+
+    # Phase 2: gnomAD (global + 7 pops) + PubMed + MyVariant/UniProt concurrently
     gnomad_task = lookup_gnomad(gene, hgvs_c, rsid=rsid, fallback_af=gnomad_af)
     literature_task = search_pubmed_literature(gene, hgvs_c, rsid=rsid)
+    myvariant_task = lookup_myvariant_and_uniprot(
+        gene=gene,
+        hgvs_c=hgvs_c,
+        hgvs_p=hgvs_p,
+        rsid=rsid,
+        protein_pos=protein_pos,
+    )
 
-    gnomad_result, literature_evidence = await asyncio.gather(gnomad_task, literature_task)
+    gnomad_res, lit_res, mv_res = await asyncio.gather(
+        gnomad_task,
+        literature_task,
+        myvariant_task,
+        return_exceptions=True,
+    )
 
-    logger.info(f"[Lookup] ClinVar: {clinvar_result}")
-    logger.info(f"[Lookup] gnomAD:  {gnomad_result}")
-    logger.info(f"[Lookup] PubMed Literature: {len(literature_evidence)} articles retrieved")
+    if isinstance(gnomad_res, Exception):
+        logger.warning(f"[Lookup] gnomAD exception: {gnomad_res}")
+        gnomad_result = GnomADResult(
+            found=False, allele_frequency=0.0, allele_count=0,
+            allele_number=None, dataset="gnomad_r4",
+            grpmax_af=0.0, grpmax_pop=None, populations=None,
+        )
+    else:
+        gnomad_result = gnomad_res
+
+    literature_evidence = [] if isinstance(lit_res, Exception) else (lit_res or [])
+    myvariant_data = None if isinstance(mv_res, Exception) else mv_res
+
+    # Enrich Ensembl protein length if UniProt provided it
+    if ensembl_data and myvariant_data and myvariant_data.get("protein_length"):
+        ensembl_data["protein_length"] = myvariant_data["protein_length"]
+
+    logger.info(
+        f"[Lookup] ClinVar={clinvar_result.get('classification')} | "
+        f"gnomAD AF={gnomad_result.get('allele_frequency')} (GrpMax={gnomad_result.get('grpmax_af')} {gnomad_result.get('grpmax_pop')}) | "
+        f"PubMed={len(literature_evidence)} | Ensembl={bool(ensembl_data)} | MyVariant={bool(myvariant_data)}"
+    )
 
     return {
         "clinvar_result": clinvar_result,
-        "gnomad_result":  gnomad_result,
+        "gnomad_result": gnomad_result,
         "literature_evidence": literature_evidence,
+        "ensembl_data": ensembl_data,
+        "myvariant_data": myvariant_data,
     }
-
 
 
 def lookup_node(state: GenomeGuideState) -> dict:
     """Synchronous wrapper for the async lookup node (required by LangGraph sync graph)."""
     return asyncio.run(lookup_node_async(state))
-

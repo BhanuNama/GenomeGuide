@@ -1,270 +1,312 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 
-export default function DnaCanvas({ height = 280, interactive = true, className = '' }) {
+/**
+ * DnaCanvas V2 — High-precision WebGL Double-Helix Molecular Visualization
+ * Features continuous TubeGeometry backbone ribbons, split hydrogen-bonded base-pair rungs,
+ * traveling mutation scan-wave pulse, subtle depth fog, and damped orbital inertia.
+ */
+export default function DnaCanvas({ height = 460, interactive = true, className = '' }) {
   const mountRef = useRef(null);
 
   useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
 
-    // Scene & Camera
     const scene = new THREE.Scene();
-    const width = container.clientWidth || 300;
-    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
-    camera.position.z = 32;
+    scene.fog = new THREE.FogExp2(0x090d16, 0.016);
 
-    // Renderer
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const width = container.clientWidth || 480;
+    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 120);
+    camera.position.set(0, 0, 31);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
     container.appendChild(renderer.domElement);
 
-    // Group for DNA
     const dnaGroup = new THREE.Group();
     scene.add(dnaGroup);
 
-    // Colors
-    const sageColor = new THREE.Color(0x4e8860);
-    const emeraldColor = new THREE.Color(0x22c55e);
-    const goldColor = new THREE.Color(0xeab308);
-    const cyanColor = new THREE.Color(0x38bdf8);
+    // Helix geometry constants
+    const numPairs = 34;
+    const radius = 4.9;
+    const heightStep = 0.84;
+    const angleStep = 0.34;
+    const yOffset = ((numPairs - 1) * heightStep) / 2;
 
-    // Helix Configuration
-    const numPairs = 38;
-    const radius = 5.6;
-    const heightStep = 0.88;
-    const angleStep = 0.32;
-
-    const sphereGeom = new THREE.SphereGeometry(0.4, 18, 18);
-    const matBackboneA = new THREE.MeshStandardMaterial({
-      color: emeraldColor,
-      roughness: 0.25,
-      metalness: 0.3,
-      emissive: 0x164e2a,
-      emissiveIntensity: 0.45,
-    });
-    const matBackboneB = new THREE.MeshStandardMaterial({
-      color: cyanColor,
-      roughness: 0.25,
-      metalness: 0.3,
-      emissive: 0x0c4a6e,
-      emissiveIntensity: 0.45,
-    });
-    const matRungA = new THREE.MeshStandardMaterial({
-      color: sageColor,
-      roughness: 0.35,
-      metalness: 0.15,
-      emissive: 0x1f3f2a,
-      emissiveIntensity: 0.25,
-    });
-    const matRungB = new THREE.MeshStandardMaterial({
-      color: goldColor,
-      roughness: 0.35,
-      metalness: 0.15,
-      emissive: 0x3f3010,
-      emissiveIntensity: 0.25,
-    });
-
-    const yOffset = (numPairs * heightStep) / 2;
-    const nodes = [];
+    const strandAPoints = [];
+    const strandBPoints = [];
 
     for (let i = 0; i < numPairs; i++) {
-      const angle = i * angleStep;
-      const baseY = i * heightStep - yOffset;
-
-      const x1 = Math.cos(angle) * radius;
-      const z1 = Math.sin(angle) * radius;
-      const sphere1 = new THREE.Mesh(sphereGeom, matBackboneA);
-      sphere1.position.set(x1, baseY, z1);
-      dnaGroup.add(sphere1);
-
-      const x2 = Math.cos(angle + Math.PI) * radius;
-      const z2 = Math.sin(angle + Math.PI) * radius;
-      const sphere2 = new THREE.Mesh(sphereGeom, matBackboneB);
-      sphere2.position.set(x2, baseY, z2);
-      dnaGroup.add(sphere2);
-
-      // Connecting nucleotide rung
-      const p1 = new THREE.Vector3(x1, baseY, z1);
-      const p2 = new THREE.Vector3(x2, baseY, z2);
-      const midPoint = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
-      const distance = p1.distanceTo(p2);
-
-      const rungGeom = new THREE.CylinderGeometry(0.12, 0.12, distance * 0.96, 8);
-      const rungMat = i % 2 === 0 ? matRungA : matRungB;
-      const rung = new THREE.Mesh(rungGeom, rungMat);
-
-      rung.position.copy(midPoint);
-      rung.quaternion.setFromUnitVectors(
-        new THREE.Vector3(0, 1, 0),
-        new THREE.Vector3().subVectors(p2, p1).normalize()
-      );
-      dnaGroup.add(rung);
-
-      nodes.push({ sphere1, sphere2, rung, baseY, angle });
+      const a = i * angleStep;
+      const y = i * heightStep - yOffset;
+      strandAPoints.push(new THREE.Vector3(Math.cos(a) * radius, y, Math.sin(a) * radius));
+      strandBPoints.push(new THREE.Vector3(Math.cos(a + Math.PI) * radius, y, Math.sin(a + Math.PI) * radius));
     }
 
-    // Ambient floating genomic particles
-    const particleCount = 85;
-    const particleGeom = new THREE.BufferGeometry();
-    const particlePos = new Float32Array(particleCount * 3);
+    // Continuous smooth helical backbone ribbons
+    const curveA = new THREE.CatmullRomCurve3(strandAPoints);
+    const curveB = new THREE.CatmullRomCurve3(strandBPoints);
 
-    for (let p = 0; p < particleCount * 3; p += 3) {
-      particlePos[p] = (Math.random() - 0.5) * 44;
-      particlePos[p + 1] = (Math.random() - 0.5) * 44;
-      particlePos[p + 2] = (Math.random() - 0.5) * 24;
-    }
+    const tubeGeomA = new THREE.TubeGeometry(curveA, 160, 0.22, 12, false);
+    const tubeGeomB = new THREE.TubeGeometry(curveB, 160, 0.22, 12, false);
 
-    particleGeom.setAttribute('position', new THREE.BufferAttribute(particlePos, 3));
-    const particleMat = new THREE.PointsMaterial({
-      color: 0x6ba07a,
-      size: 0.38,
-      transparent: true,
-      opacity: 0.7,
+    const matStrandA = new THREE.MeshStandardMaterial({
+      color: 0x14b8a6,
+      roughness: 0.22,
+      metalness: 0.55,
+      emissive: 0x0f766e,
+      emissiveIntensity: 0.38,
     });
-    const particles = new THREE.Points(particleGeom, particleMat);
+
+    const matStrandB = new THREE.MeshStandardMaterial({
+      color: 0x94a3b8,
+      roughness: 0.28,
+      metalness: 0.65,
+      emissive: 0x1e293b,
+      emissiveIntensity: 0.25,
+    });
+
+    const tubeMeshA = new THREE.Mesh(tubeGeomA, matStrandA);
+    const tubeMeshB = new THREE.Mesh(tubeGeomB, matStrandB);
+    dnaGroup.add(tubeMeshA, tubeMeshB);
+
+    // Nucleotide nodes + split base-pair rungs
+    const nodeGeom = new THREE.SphereGeometry(0.36, 18, 18);
+    const capGeom  = new THREE.SphereGeometry(0.16, 12, 12);
+    const halfLen  = radius * 0.82;
+    const rungGeom = new THREE.CylinderGeometry(0.085, 0.085, halfLen, 10);
+
+    const baseRungMatA = new THREE.MeshStandardMaterial({
+      color: 0x2dd4bf,
+      roughness: 0.3,
+      metalness: 0.4,
+      emissive: 0x0d9488,
+      emissiveIntensity: 0.25,
+    });
+
+    const baseRungMatB = new THREE.MeshStandardMaterial({
+      color: 0x64748b,
+      roughness: 0.35,
+      metalness: 0.45,
+      emissive: 0x0f172a,
+      emissiveIntensity: 0.15,
+    });
+
+    const pulseNodeMat = new THREE.MeshStandardMaterial({
+      color: 0x5eead4,
+      roughness: 0.15,
+      metalness: 0.2,
+      emissive: 0x14b8a6,
+      emissiveIntensity: 0.9,
+    });
+
+    const pairs = [];
+    const upVec = new THREE.Vector3(0, 1, 0);
+
+    for (let i = 0; i < numPairs; i++) {
+      const p1 = strandAPoints[i];
+      const p2 = strandBPoints[i];
+      const dir = new THREE.Vector3().subVectors(p2, p1).normalize();
+      const quat = new THREE.Quaternion().setFromUnitVectors(upVec, dir);
+
+      const n1Mat = new THREE.MeshStandardMaterial({
+        color: 0x2dd4bf,
+        roughness: 0.2,
+        metalness: 0.4,
+        emissive: 0x0f766e,
+        emissiveIntensity: 0.35,
+      });
+      const n2Mat = new THREE.MeshStandardMaterial({
+        color: 0xe2e8f0,
+        roughness: 0.25,
+        metalness: 0.5,
+        emissive: 0x334155,
+        emissiveIntensity: 0.2,
+      });
+
+      const s1 = new THREE.Mesh(nodeGeom, n1Mat);
+      s1.position.copy(p1);
+      const s2 = new THREE.Mesh(nodeGeom, n2Mat);
+      s2.position.copy(p2);
+
+      // Left half rung + right half rung leaving clean H-bond center gap
+      const mid1 = new THREE.Vector3().lerpVectors(p1, p2, 0.24);
+      const mid2 = new THREE.Vector3().lerpVectors(p1, p2, 0.76);
+
+      const r1 = new THREE.Mesh(rungGeom, baseRungMatA);
+      r1.position.copy(mid1);
+      r1.quaternion.copy(quat);
+
+      const r2 = new THREE.Mesh(rungGeom, baseRungMatB);
+      r2.position.copy(mid2);
+      r2.quaternion.copy(quat);
+
+      // Central H-bond marker dot
+      const center = new THREE.Vector3().lerpVectors(p1, p2, 0.5);
+      const bond = new THREE.Mesh(capGeom, pulseNodeMat);
+      bond.position.copy(center);
+
+      dnaGroup.add(s1, s2, r1, r2, bond);
+      pairs.push({ s1, s2, n1Mat, n2Mat, bond, baseY: p1.y, idx: i });
+    }
+
+    // Precision depth field particles
+    const particleCount = 110;
+    const pGeom = new THREE.BufferGeometry();
+    const pPos = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount * 3; i += 3) {
+      pPos[i]     = (Math.random() - 0.5) * 40;
+      pPos[i + 1] = (Math.random() - 0.5) * 36;
+      pPos[i + 2] = (Math.random() - 0.5) * 20 - 4;
+    }
+    pGeom.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+    const pMat = new THREE.PointsMaterial({
+      color: 0x5eead4,
+      size: 0.18,
+      transparent: true,
+      opacity: 0.42,
+    });
+    const particles = new THREE.Points(pGeom, pMat);
     scene.add(particles);
 
-    // Orbiting Dynamic Point Lights
-    const lightA = new THREE.PointLight(0x22c55e, 2.2, 50);
-    const lightB = new THREE.PointLight(0x38bdf8, 2.2, 50);
-    scene.add(lightA);
-    scene.add(lightB);
+    // Lighting rig
+    scene.add(new THREE.AmbientLight(0xf8fafc, 0.7));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
+    keyLight.position.set(14, 20, 18);
+    scene.add(keyLight);
 
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.9);
-    scene.add(ambientLight);
+    const rimLight = new THREE.PointLight(0x14b8a6, 3.2, 48);
+    rimLight.position.set(-12, 4, 14);
+    scene.add(rimLight);
 
-    const dirLight1 = new THREE.DirectionalLight(0xffffff, 1.2);
-    dirLight1.position.set(15, 25, 20);
-    scene.add(dirLight1);
+    const fillLight = new THREE.PointLight(0x94a3b8, 1.6, 48);
+    fillLight.position.set(12, -10, -10);
+    scene.add(fillLight);
 
-    // Dynamic initial tilt
-    dnaGroup.rotation.z = 0.3;
+    dnaGroup.rotation.z = 0.28;
 
-    // Interaction state: Drag to Orbit + Hover Tilt + Wheel Zoom
+    // Smooth damped orbit & hover interaction
     let isDragging = false;
-    let prevMousePos = { x: 0, y: 0 };
-    let dragVelocity = { x: 0, y: 0 };
-    let mouseHover = { x: 0, y: 0 };
+    let prev = { x: 0, y: 0 };
+    let vel  = { x: 0, y: 0 };
+    let hover = { x: 0, y: 0 };
 
-    const onMouseDown = (e) => {
+    const onDown = (e) => {
       if (!interactive) return;
       isDragging = true;
-      prevMousePos = { x: e.clientX, y: e.clientY };
+      prev = { x: e.clientX, y: e.clientY };
       container.style.cursor = 'grabbing';
     };
 
-    const onMouseMove = (e) => {
+    const onMove = (e) => {
       if (!interactive) return;
       const rect = container.getBoundingClientRect();
-      mouseHover.x = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-      mouseHover.y = -((e.clientY - rect.top) / rect.height - 0.5) * 2;
-
+      hover.x = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+      hover.y = -((e.clientY - rect.top) / rect.height - 0.5) * 2;
       if (isDragging) {
-        const deltaX = e.clientX - prevMousePos.x;
-        const deltaY = e.clientY - prevMousePos.y;
-        dragVelocity.x = deltaX * 0.008;
-        dragVelocity.y = deltaY * 0.008;
-        prevMousePos = { x: e.clientX, y: e.clientY };
+        vel.x = (e.clientX - prev.x) * 0.007;
+        vel.y = (e.clientY - prev.y) * 0.007;
+        prev = { x: e.clientX, y: e.clientY };
       }
     };
 
-    const onMouseUp = () => {
+    const onUp = () => {
       isDragging = false;
-      if (container) container.style.cursor = 'grab';
+      if (container) container.style.cursor = interactive ? 'grab' : 'default';
     };
 
     const onWheel = (e) => {
       if (!interactive) return;
       e.preventDefault();
-      camera.position.z += e.deltaY * 0.02;
-      camera.position.z = Math.max(18, Math.min(52, camera.position.z));
+      camera.position.z = Math.max(20, Math.min(44, camera.position.z + e.deltaY * 0.015));
     };
 
     if (interactive) {
-      container.addEventListener('mousedown', onMouseDown);
-      window.addEventListener('mousemove', onMouseMove);
-      window.addEventListener('mouseup', onMouseUp);
+      container.addEventListener('mousedown', onDown);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
       container.addEventListener('wheel', onWheel, { passive: false });
     }
 
-    // Animation loop
     let animId;
-    let clock = new THREE.Clock();
+    const clock = new THREE.Clock();
 
     const animate = () => {
       animId = requestAnimationFrame(animate);
-      const elapsed = clock.getElapsedTime();
+      const t = clock.getElapsedTime();
 
-      // Drag inertia damping
-      dnaGroup.rotation.y += dragVelocity.x;
-      dnaGroup.rotation.x += dragVelocity.y;
-      dragVelocity.x *= 0.94;
-      dragVelocity.y *= 0.94;
+      // Continuous rotation + damped drag inertia
+      dnaGroup.rotation.y += 0.0055 + vel.x;
+      dnaGroup.rotation.x += vel.y;
+      vel.x *= 0.93;
+      vel.y *= 0.93;
 
-      // Continuous gentle rotation
-      dnaGroup.rotation.y += 0.009;
-      particles.rotation.y += 0.002;
-
-      // Subtle biological breathing wave motion
-      for (let i = 0; i < nodes.length; i++) {
-        const wave = Math.sin(elapsed * 2.2 + i * 0.22) * 0.2;
-        const n = nodes[i];
-        n.sphere1.position.y = n.baseY + wave;
-        n.sphere2.position.y = n.baseY - wave;
-      }
-
-      // Orbit dynamic colored lights
-      lightA.position.set(
-        Math.cos(elapsed * 1.2) * 14,
-        Math.sin(elapsed * 0.8) * 10,
-        Math.sin(elapsed * 1.2) * 14
-      );
-      lightB.position.set(
-        Math.cos(elapsed * 1.2 + Math.PI) * 14,
-        Math.sin(elapsed * 0.8 + Math.PI) * 10,
-        Math.sin(elapsed * 1.2 + Math.PI) * 14
-      );
-
-      // Mouse hover parallax tilt
       if (!isDragging) {
-        const targetX = mouseHover.y * 0.35;
-        dnaGroup.rotation.x += (targetX - dnaGroup.rotation.x) * 0.04;
+        const targetX = hover.y * 0.24;
+        dnaGroup.rotation.x += (targetX - dnaGroup.rotation.x) * 0.045;
       }
+
+      particles.rotation.y = t * 0.025;
+
+      // Traveling scan-wave pulse along helix base pairs
+      const scanPos = ((t * 5.5) % (numPairs + 10)) - 5;
+      for (let i = 0; i < pairs.length; i++) {
+        const p = pairs[i];
+        const dist = Math.abs(i - scanPos);
+        const pulse = Math.max(0, 1 - dist / 4.0);
+        const scale = 1 + pulse * 0.42;
+        p.s1.scale.setScalar(scale);
+        p.s2.scale.setScalar(1 + pulse * 0.24);
+        p.bond.scale.setScalar(0.85 + pulse * 0.85);
+        p.n1Mat.emissiveIntensity = 0.35 + pulse * 1.15;
+      }
+
+      rimLight.position.x = Math.cos(t * 0.6) * 14;
+      rimLight.position.z = Math.sin(t * 0.6) * 14;
 
       renderer.render(scene, camera);
     };
     animate();
 
-    // Resize handler
-    const handleResize = () => {
+    const onResize = () => {
       if (!container) return;
-      const newWidth = container.clientWidth;
-      camera.aspect = newWidth / height;
+      const w = container.clientWidth || 480;
+      camera.aspect = w / height;
       camera.updateProjectionMatrix();
-      renderer.setSize(newWidth, height);
+      renderer.setSize(w, height);
     };
-
-    window.addEventListener('resize', handleResize);
+    window.addEventListener('resize', onResize);
 
     return () => {
       cancelAnimationFrame(animId);
-      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('resize', onResize);
       if (interactive) {
-        container.removeEventListener('mousedown', onMouseDown);
-        window.removeEventListener('mousemove', onMouseMove);
-        window.removeEventListener('mouseup', onMouseUp);
+        container.removeEventListener('mousedown', onDown);
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
         container.removeEventListener('wheel', onWheel);
       }
+      tubeGeomA.dispose();
+      tubeGeomB.dispose();
+      nodeGeom.dispose();
+      capGeom.dispose();
+      rungGeom.dispose();
+      pGeom.dispose();
+      matStrandA.dispose();
+      matStrandB.dispose();
+      baseRungMatA.dispose();
+      baseRungMatB.dispose();
+      pulseNodeMat.dispose();
+      pMat.dispose();
+      pairs.forEach((p) => {
+        p.n1Mat.dispose();
+        p.n2Mat.dispose();
+      });
       renderer.dispose();
-      sphereGeom.dispose();
-      particleGeom.dispose();
-      matBackboneA.dispose();
-      matBackboneB.dispose();
-      matRungA.dispose();
-      matRungB.dispose();
-      particleMat.dispose();
       if (container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }

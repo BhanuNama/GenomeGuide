@@ -1,6 +1,6 @@
 /**
- * GenomeGuide API client
- * Handles SSE streaming from the FastAPI backend
+ * GenomeGuide API client (V2)
+ * Handles SSE streaming and batch triage from the FastAPI backend
  */
 
 const API_BASE = import.meta.env.VITE_API_URL
@@ -52,7 +52,6 @@ export function analyzeVariant(variant, { onProgress, onResult, onError }) {
             const raw = line.slice(6).trim();
             try { data = JSON.parse(raw); } catch { data = raw; }
           } else if (line === '' && event && data !== null) {
-            // Dispatch event
             if (event === 'progress' && onProgress) onProgress(data);
             if (event === 'result'   && onResult)   onResult(data);
             if (event === 'error'    && onError)     onError(data.message || 'Unknown error');
@@ -71,18 +70,34 @@ export function analyzeVariant(variant, { onProgress, onResult, onError }) {
   return () => { aborted = true; };
 }
 
+/**
+ * Batch clinical triage for up to 25 VCF or HGVS lines
+ * @param {string[]} lines - Array of VCF or HGVS variant strings
+ */
+export async function triageBatchVariants(lines) {
+  const response = await fetch(`${API_BASE}/triage`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lines }),
+  });
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({ detail: 'Batch triage failed' }));
+    throw new Error(err.detail || 'Batch triage failed');
+  }
+  return await response.json();
+}
+
 /** Fetch example variants from the backend */
 export async function fetchExamples() {
   try {
     const r = await fetch(`${API_BASE}/examples`);
     return await r.json();
   } catch {
-    // Fallback examples
     return [
       { label: 'BRCA1 c.68_69delAG',      variant: 'BRCA1 c.68_69delAG',      gene: 'BRCA1', description: 'Frameshift deletion — hereditary breast/ovarian cancer' },
       { label: 'BRCA2 c.5946delT',         variant: 'BRCA2 c.5946delT',         gene: 'BRCA2', description: 'Frameshift deletion — breast/ovarian/pancreatic cancer' },
       { label: 'CFTR c.1521_1523delCTT',   variant: 'CFTR c.1521_1523delCTT',   gene: 'CFTR',  description: 'delF508 — most common cystic fibrosis variant' },
-      { label: 'MLH1 c.1A>G',              variant: 'MLH1 c.1A>G',              gene: 'MLH1',  description: 'Start codon loss — Lynch syndrome' },
+      { label: 'BRCA1 c.5152+6del',        variant: 'NM_007294.4(BRCA1):c.5152+6del', gene: 'BRCA1', description: 'Non-canonical +6 intronic trap — VUS' },
     ];
   }
 }
@@ -104,4 +119,3 @@ export async function fetchEvalResults() {
     return null;
   }
 }
-

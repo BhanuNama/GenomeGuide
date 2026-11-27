@@ -2,12 +2,12 @@ import { useState, useCallback, useRef } from 'react';
 import { analyzeVariant } from '../api/genomeguide';
 
 const PIPELINE_STEPS = [
-  { id: 'parsing',    label: 'Parsing variant notation',       agent: 'Parser Agent (LLM)' },
-  { id: 'lookup',     label: 'Querying ClinVar & gnomAD',      agent: 'Database Lookup Agent' },
-  { id: 'classifying',label: 'Running ACMG rule engine',       agent: 'Classifier (deterministic)' },
-  { id: 'explaining', label: 'Generating patient explanation', agent: 'Explainer Agent (LLM)' },
-  { id: 'verifying',  label: 'Critic verification check',      agent: 'Critic Agent (LLM)' },
-  { id: 'complete',   label: 'Analysis complete',              agent: 'Pipeline' },
+  { id: 'parsing',    label: 'Parsing variant notation',                       agent: 'Parser Agent (LLM + Splice Guard)' },
+  { id: 'lookup',     label: 'Querying ClinVar, gnomAD, Ensembl & MyVariant',  agent: 'Multi-API RAG Agent' },
+  { id: 'classifying',label: 'Running ClinGen Bayesian ACMG engine',           agent: 'Classifier (deterministic)' },
+  { id: 'explaining', label: 'Generating patient explanation',                 agent: 'Explainer Agent (LLM)' },
+  { id: 'verifying',  label: 'Critic numeric, transcript & PMID audit',        agent: 'Critic Agent (Deterministic + LLM)' },
+  { id: 'complete',   label: 'Analysis complete',                              agent: 'Pipeline' },
 ];
 
 export function useVariantAnalysis() {
@@ -19,7 +19,6 @@ export function useVariantAnalysis() {
   const cleanupRef = useRef(null);
 
   const analyze = useCallback((variant) => {
-    // Cancel any in-flight request
     if (cleanupRef.current) cleanupRef.current();
 
     setStatus('loading');

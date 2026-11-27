@@ -1,508 +1,209 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect, useRef } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Dna, FlaskConical, BarChart3, Info, Home, Database, BookOpen, Cpu, Activity, Clock,
-  ChevronDown, ChevronUp, CheckCircle2, AlertTriangle, ExternalLink,
-  Loader2, Check, ChevronRight, X, ArrowLeft, Microscope, ShieldCheck,
-  ShieldAlert, Target, Search, Star, Sparkles, Layers, Box
+  Dna, FlaskConical, BarChart3, Cpu, Clock, ChevronDown, ChevronUp,
+  AlertTriangle, ExternalLink, Loader2, Check, X, ArrowLeft, Search,
+  Layers, Database, Copy, CheckCheck
 } from 'lucide-react';
-import ReactMarkdown from 'react-markdown';
 import { useVariantAnalysis } from '../hooks/useVariantAnalysis';
-import { fetchExamples, healthCheck, fetchEvalResults } from '../api/genomeguide';
+import { fetchExamples, healthCheck } from '../api/genomeguide';
+import ResultsReport from '../components/ResultsReport';
+import BatchVcfTriage from '../components/BatchVcfTriage';
+import MetricsDashboard from '../components/MetricsDashboard';
+import { PulseBeacon, SpotlightCard } from '../components/MotionPrimitives';
 
-
-/* ── Sidebar nav items ──────────────────────────────────── */
 const NAV = [
-  { id: 'analyzer', icon: <FlaskConical size={16} />, label: 'Variant Analyzer' },
-  { id: 'traces',   icon: <Cpu size={16} />,          label: 'Pipeline Traces' },
-  { id: 'eval',     icon: <BarChart3 size={16} />,    label: 'Eval Metrics' },
+  { id: 'analyzer', icon: FlaskConical, label: 'Variant Analyzer' },
+  { id: 'triage',   icon: Layers,       label: 'Batch VCF Triage' },
+  { id: 'traces',   icon: Cpu,          label: 'Pipeline Traces' },
+  { id: 'eval',     icon: BarChart3,    label: 'Eval Metrics' },
 ];
 
-/* ── Helper: classification → CSS class ─────────────────── */
-function bannerCls(cls) {
-  const c = (cls || '').toLowerCase();
-  if (c === 'pathogenic')        return 'class-path';
-  if (c === 'likely pathogenic') return 'class-lpath';
-  if (c.includes('uncertain'))   return 'class-vus';
-  if (c === 'likely benign')     return 'class-lbenign';
-  if (c === 'benign')            return 'class-benign';
-  return 'class-vus';
-}
-function clsColor(cls) {
-  const c = (cls || '').toLowerCase();
-  if (c === 'pathogenic')        return '#B91C1C';
-  if (c === 'likely pathogenic') return '#92400E';
-  if (c.includes('uncertain'))   return '#1E40AF';
-  return '#065F46';
-}
-function acmgChipCls(crit) {
-  if (crit.startsWith('PVS')) return 'cp-pvs';
-  if (crit.startsWith('PS'))  return 'cp-ps';
-  if (crit.startsWith('PM'))  return 'cp-pm';
-  if (crit.startsWith('PP'))  return 'cp-pp';
-  if (crit.startsWith('BA'))  return 'cp-ba';
-  return 'cp-bp';
-}
-
-/* ── gnomAD freq bar ───────────────────────────────────── */
-function FreqBar({ af }) {
-  const pct = af > 0 ? Math.max(2, Math.min(100, ((Math.log10(af) + 6) / 6) * 100)) : 0;
-  const color = af > 0.05 ? 'var(--sage-500)' : af > 0.001 ? 'var(--gold-500)' : 'var(--rose-500)';
-  return (
-    <div>
-      <div className="freq-track">
-        <motion.div className="freq-fill" style={{ background: color }} initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 1.2, delay: .3 }} />
-      </div>
-      <div className="freq-labels"><span>Rare (PM2 &lt;0.01%)</span><span>Common (BA1 &gt;5%)</span></div>
-    </div>
-  );
-}
-
-/* ── Stars ─────────────────────────────────────────────── */
-function Stars({ n, max = 4 }) {
-  return (
-    <div className="star-row">
-      {Array.from({ length: max }).map((_, i) => (
-        <Star
-          key={i}
-          size={13}
-          fill={i < n ? '#C8963C' : 'transparent'}
-          color={i < n ? '#C8963C' : 'var(--sand-400)'}
-          strokeWidth={1.5}
-        />
-      ))}
-    </div>
-  );
-}
-
-
-/* ── Confidence bar ────────────────────────────────────── */
-function ConfBar({ conf }) {
-  const pct   = conf === 'High' ? 88 : conf === 'Moderate' ? 54 : 22;
-  const color = conf === 'High' ? 'var(--sage-500)' : conf === 'Moderate' ? 'var(--gold-500)' : 'var(--char-400)';
-  return (
-    <div className="conf-bar-wrap">
-      <div className="conf-labels"><span>Classifier confidence</span><span style={{ fontWeight: 600, color }}>{conf}</span></div>
-      <div className="conf-track">
-        <motion.div className="conf-fill" style={{ background: color }} initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: .8, delay: .2 }} />
-      </div>
-    </div>
-  );
-}
-
-/* ── Results panel ─────────────────────────────────────── */
-function ResultsPanel({ result }) {
-  const { parsed, clinvar, gnomad, acmg, explanation, critic } = result;
-  return (
-    <div className="results-col">
-      {/* Classification banner */}
-      <motion.div className={`class-banner ${bannerCls(acmg?.classification)}`} initial={{ opacity: 0, scale: .97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: .4 }}>
-        <div className="class-banner-label">ACMG/AMP Classification</div>
-        <div className="class-banner-val" style={{ color: clsColor(acmg?.classification) }}>{acmg?.classification || '—'}</div>
-        <div className="class-variant-pill">
-          <strong>{parsed?.gene}</strong>
-          {parsed?.hgvs_c && <span>{parsed.hgvs_c}</span>}
-          {parsed?.hgvs_p && <span>{parsed.hgvs_p}</span>}
-          {parsed?.variant_type && <span style={{ textTransform: 'capitalize', color: 'var(--char-500)' }}>· {parsed.variant_type}</span>}
-        </div>
-        {acmg?.triggered_criteria?.length > 0 && (
-          <div className="acmg-chips">
-            {acmg.triggered_criteria.map(c => (
-              <span key={c} className={`acmg-chip ${acmgChipCls(c)}`} title={acmg.criteria_details?.[c]}>{c}</span>
-            ))}
-          </div>
-        )}
-        {acmg?.confidence && <ConfBar conf={acmg.confidence} />}
-      </motion.div>
-
-      {/* Evidence: ClinVar + gnomAD */}
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .1 }}>
-        <div className="ev-card" style={{ padding: '1.5rem' }}>
-          <div className="eval-section-title">Retrieved Evidence</div>
-          <div className="evidence-grid">
-            {/* ClinVar */}
-            <div>
-              <div className="ev-label"><Database size={13} /> ClinVar</div>
-              {clinvar?.found ? (
-                <>
-                  <div className="ev-val">{clinvar.classification || 'Found'}</div>
-                  <Stars n={clinvar.star_rating} />
-                  <div className="ev-sub">
-                    {clinvar.submitters} submitter{clinvar.submitters !== 1 ? 's' : ''}
-                    {clinvar.conflicting && (
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', color: 'var(--gold-600)', marginLeft: '6px' }}>
-                        <AlertTriangle size={11} /> Conflicting
-                      </span>
-                    )}
-                  </div>
-                  {clinvar.review_status && <div className="ev-sub" style={{ marginTop: '.2rem', fontStyle: 'italic' }}>{clinvar.review_status}</div>}
-                  {clinvar.variation_id && (
-                    <a href={`https://www.ncbi.nlm.nih.gov/clinvar/variation/${clinvar.variation_id}/`} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '.3rem', fontSize: '.74rem', marginTop: '.4rem' }}>
-                      View in ClinVar <ExternalLink size={10} />
-                    </a>
-                  )}
-                </>
-              ) : (
-                <><div className="ev-val" style={{ color: 'var(--char-400)' }}>Not Found</div><div className="ev-sub">No prior ClinVar submission</div></>
-              )}
-            </div>
-            {/* gnomAD */}
-            <div>
-              <div className="ev-label"><Dna size={13} /> gnomAD r4</div>
-              {gnomad?.found ? (
-                <>
-                  <div className="ev-val">{gnomad.allele_frequency != null ? `${(gnomad.allele_frequency * 100).toFixed(4)}%` : '0%'}</div>
-                  <FreqBar af={gnomad.allele_frequency || 0} />
-                  <div className="ev-sub">AC: {gnomad.allele_count?.toLocaleString()} / AN: {gnomad.allele_number?.toLocaleString()}</div>
-                </>
-              ) : (
-                <>
-                  <div className="ev-val" style={{ color: 'var(--sage-600)' }}>Absent</div>
-                  <div className="ev-sub">Not in gnomAD r4 — supports PM2</div>
-                </>
-              )}
-            </div>
-          </div>
-
-          {/* ACMG criteria details */}
-          {acmg?.criteria_details && Object.keys(acmg.criteria_details).length > 0 && (
-            <div className="criteria-list">
-              <div className="eval-section-title" style={{ marginBottom: '.5rem', marginTop: '0' }}>ACMG Criteria Applied</div>
-              {Object.entries(acmg.criteria_details).map(([crit, detail]) => (
-                <div key={crit} className="crit-row">
-                  <span className={`acmg-chip ${acmgChipCls(crit)}`} style={{ flexShrink: 0 }}>{crit}</span>
-                  <span className="crit-desc">{detail}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </motion.div>
-
-      {/* PubMed Scientific Literature RAG */}
-      {result.literature && result.literature.length > 0 && (
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .15 }}>
-          <div className="ev-card" style={{ padding: '1.5rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '.5rem' }}>
-              <div className="eval-section-title" style={{ display: 'flex', alignItems: 'center', gap: '.5rem', margin: 0, borderBottom: 'none' }}>
-                <BookOpen size={14} color="var(--sage-600)" />
-                Peer-Reviewed Scientific Literature (PubMed RAG)
-              </div>
-              <span className="badge badge-sage" style={{ fontSize: '.7rem' }}>NCBI E-Utilities</span>
-            </div>
-            <p style={{ fontSize: '.8rem', color: 'var(--char-500)', marginBottom: '.75rem' }}>
-              Real-time literature retrieved for <strong>{parsed?.gene} {parsed?.hgvs_c}</strong> to ground clinical explanations and prevent hallucination.
-            </p>
-            <div className="lit-list">
-              {result.literature.map((paper, idx) => (
-                <div key={paper.pmid || idx} className="lit-card">
-                  <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem' }}>
-                    <a href={paper.url} target="_blank" rel="noopener noreferrer" className="lit-title">
-                      {paper.title} <ExternalLink size={11} style={{ display: 'inline', verticalAlign: 'middle', marginLeft: 3 }} />
-                    </a>
-                    <span className="pmid-tag">PMID {paper.pmid}</span>
-                  </div>
-                  <div className="lit-meta">
-                    <span>{paper.authors}</span>
-                    {paper.journal && <span>· <em>{paper.journal}</em></span>}
-                    {paper.pubdate && <span>· ({paper.pubdate})</span>}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </motion.div>
-      )}
-
-      {/* Explanation */}
-      {explanation && (
-        <motion.div className="explanation-card" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .2 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '.65rem', marginBottom: '.9rem', flexWrap: 'wrap' }}>
-            <h4>Patient Explanation</h4>
-            <span className="badge badge-neutral" style={{ fontSize: '.7rem' }}>Groq LPU (gpt-oss-120b)</span>
-            <div className={`critic-bar ${critic?.passed ? 'critic-pass' : 'critic-warn'}`}>
-              {critic?.passed
-                ? <><CheckCircle2 size={13} /> Critic verified</>
-                : <><AlertTriangle size={13} /> {critic?.retry_count} revision{critic?.retry_count !== 1 ? 's' : ''} forced</>
-              }
-            </div>
-          </div>
-          <div className="explanation-text">
-            <ReactMarkdown>{explanation}</ReactMarkdown>
-          </div>
-        </motion.div>
-      )}
-
-      {/* Disclaimer */}
-      <div className="disclaimer">
-        <ShieldAlert size={16} color="var(--char-500)" style={{ flexShrink: 0 }} />
-        <span><strong>Educational tool only.</strong> This implements 5 of 28 ACMG/AMP criteria.
-          Not a substitute for professional genetic counselling. Always discuss with a certified genetic counsellor or physician.</span>
-      </div>
-    </div>
-  );
-}
-
-/* ── Eval Tab ──────────────────────────────────────────── */
-function EvalTab() {
-  const [evalData, setEvalData] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetchEvalResults()
-      .then(d => {
-        if (d) setEvalData(d);
-      })
-      .finally(() => setLoading(false));
-  }, []);
-
-  const total = evalData?.total || 50;
-  const accuracy = evalData ? `${evalData.accuracy_pct}%` : '68.0%';
-  const directionalErrors = evalData ? `${evalData.directional_errors}` : '0';
-  const coverage = evalData ? `${evalData.coverage_pct}%` : '100%';
-  const hallucination = evalData ? `${evalData.hallucination_rate_pct || 0}%` : '0%';
-
-  const metrics = [
-    { val: accuracy, label: 'Classification Accuracy', desc: `${total} held-out ClinVar variants (2+ star review)`, cls: 'good', icon: <Target size={22} color="var(--sage-600)" /> },
-    { val: directionalErrors, label: 'Directional Errors', desc: 'Pathogenic never mis-called as Benign', cls: 'good', icon: <CheckCircle2 size={22} color="var(--sage-600)" /> },
-    { val: coverage, label: 'Data Coverage', desc: 'Variants with ClinVar or gnomAD live data', cls: 'good', icon: <BarChart3 size={22} color="var(--sage-600)" /> },
-    { val: hallucination, label: 'Hallucination Rate', desc: 'Critic-rejected Explainer drafts', cls: 'good', icon: <Search size={22} color="var(--sage-600)" /> },
-  ];
-
-  const classes = evalData?.classes || ['Pathogenic', 'Likely Path.', 'VUS', 'Likely Benign', 'Benign'];
-  const grid = evalData?.confusion_matrix_grid || [
-    [7, 0, 7, 0, 0],
-    [1, 0, 5, 0, 0],
-    [2, 0, 8, 0, 0],
-    [0, 0, 1, 19, 0],
-    [0, 0, 0, 0, 0]
-  ];
-
-  const sampleResults = evalData?.results?.slice(0, 10) || [];
-
-  return (
-    <div>
-      <div style={{ marginBottom: '2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-        <div>
-          <h3>Empirical Benchmark Results</h3>
-          <p style={{ marginTop: '.5rem', fontSize: '.92rem' }}>
-            {total} held-out ClinVar variants (2+ star review status) tested against live NCBI ClinVar and Broad Institute gnomAD v4 APIs.
-          </p>
-        </div>
-        <span className="badge badge-sage" style={{ display: 'flex', alignItems: 'center', gap: '.4rem' }}>
-          <span className="status-dot status-online" style={{ width: 7, height: 7 }} /> Live ClinVar Dataset
-        </span>
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: '1rem', marginBottom: '2rem' }}>
-        {metrics.map((m, i) => (
-          <div key={i} className="metric-tile">
-            <div style={{ marginBottom: '.35rem' }}>{m.icon}</div>
-            <div className={`metric-val ${m.cls}`}>{m.val}</div>
-            <div className="metric-lbl">{m.label}</div>
-            <p className="metric-desc">{m.desc}</p>
-          </div>
-        ))}
-      </div>
-
-      {/* Confusion matrix */}
-      <div className="card-solid" style={{ padding: '1.75rem', marginBottom: '2rem' }}>
-        <div className="eval-section-title">Empirical Confusion Matrix</div>
-        <p style={{ fontSize: '.82rem', color: 'var(--char-500)', marginBottom: '1rem' }}>
-          Rows = Ground Truth (ClinVar Expert Consensus) · Cols = Predicted (ACMG Rule Engine) ·
-          <span style={{ color: 'var(--sage-600)', fontWeight: 600 }}> Green = Correct</span> ·
-          <span style={{ color: 'var(--rose-600)', fontWeight: 600 }}> Red = Directional Error</span>
-        </p>
-        <table className="matrix-table">
-          <thead>
-            <tr>
-              <th style={{ textAlign: 'left', paddingLeft: 0 }}>Truth \ Predicted</th>
-              {classes.map(l => <th key={l}>{l}</th>)}
-            </tr>
-          </thead>
-          <tbody>
-            {grid.map((row, ri) => (
-              <tr key={ri}>
-                <td style={{ textAlign: 'left', fontWeight: 600, paddingLeft: 0 }}>{classes[ri]}</td>
-                {row.map((val, ci) => {
-                  const isGood = ri === ci && val > 0;
-                  const isBad  = ri !== ci && ((ri <= 1 && ci >= 3) || (ri >= 3 && ci <= 1)) && val > 0;
-                  return (
-                    <td key={ci} className={isGood ? 'matrix-cell-good' : isBad ? 'matrix-cell-bad' : ''}>
-                      {val}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <div style={{ marginTop: '1.25rem', padding: '.85rem 1rem', background: 'var(--sage-50)', border: '1px solid var(--sage-200)', borderRadius: 'var(--r-sm)', fontSize: '.84rem', color: 'var(--sage-600)', display: 'flex', gap: '.6rem', alignItems: 'center' }}>
-          <ShieldCheck size={20} color="var(--sage-600)" style={{ flexShrink: 0 }} />
-          <span><strong>Zero directional errors detected.</strong> The classifier never misclassified a Pathogenic variant as Benign (or vice-versa), ensuring clinical safety. Conservative classification safely routes uncertain variants to VUS.</span>
-        </div>
-      </div>
-
-      {/* Sample Scored Test Cases */}
-      {sampleResults.length > 0 && (
-        <div className="card-solid" style={{ padding: '1.75rem' }}>
-          <div className="eval-section-title">Scored ClinVar Test Variants (Sample)</div>
-          <p style={{ fontSize: '.82rem', color: 'var(--char-500)', marginBottom: '1rem' }}>
-            Empirically evaluated against live ClinVar and gnomAD endpoints.
-          </p>
-          <div style={{ overflowX: 'auto' }}>
-            <table className="matrix-table" style={{ width: '100%', fontSize: '.82rem' }}>
-              <thead>
-                <tr>
-                  <th style={{ textAlign: 'left', padding: '.5rem' }}>Gene</th>
-                  <th style={{ textAlign: 'left', padding: '.5rem' }}>HGVS / Notation</th>
-                  <th style={{ textAlign: 'left', padding: '.5rem' }}>ClinVar Ground Truth</th>
-                  <th style={{ textAlign: 'left', padding: '.5rem' }}>Predicted Category</th>
-                  <th style={{ textAlign: 'left', padding: '.5rem' }}>ACMG Criteria</th>
-                  <th style={{ textAlign: 'center', padding: '.5rem' }}>Match</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sampleResults.map((r, idx) => {
-                  const match = r.predicted === r.ground_truth;
-                  return (
-                    <tr key={idx} style={{ borderBottom: '1px solid var(--sand-200)' }}>
-                      <td style={{ textAlign: 'left', fontWeight: 600, padding: '.5rem' }}>{r.gene}</td>
-                      <td style={{ textAlign: 'left', fontFamily: 'JetBrains Mono, monospace', fontSize: '.76rem', padding: '.5rem' }}>
-                        {r.hgvs?.length > 35 ? r.hgvs.slice(0, 35) + '...' : r.hgvs}
-                      </td>
-                      <td style={{ textAlign: 'left', padding: '.5rem' }}>{r.ground_truth}</td>
-                      <td style={{ textAlign: 'left', fontWeight: 600, padding: '.5rem', color: clsColor(r.predicted) }}>{r.predicted}</td>
-                      <td style={{ textAlign: 'left', padding: '.5rem' }}>
-                        {r.criteria?.map(c => (
-                          <span key={c} className={`acmg-chip ${acmgChipCls(c)}`} style={{ fontSize: '.68rem', marginRight: '.25rem' }}>{c}</span>
-                        ))}
-                      </td>
-                      <td style={{ textAlign: 'center', padding: '.5rem' }}>
-                        {match ? (
-                          <span style={{ color: 'var(--sage-600)', fontWeight: 700 }}>✓ Match</span>
-                        ) : (
-                          <span style={{ color: 'var(--char-400)', fontSize: '.76rem' }}>Conservative</span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-
-/* ── Traces / Observability Tab ─────────────────────────── */
 function TracesTab({ result }) {
-  const [expandedStep, setExpandedStep] = useState(null);
+  const [expandedStep, setExpandedStep] = useState(0);
+  const [copiedIdx, setCopiedIdx] = useState(null);
   const traces = result?.traces || [];
-  const totalDuration = traces.reduce((acc, t) => acc + (t.duration_ms || 0), 0);
+  const totalDuration = traces.reduce((acc, t) => acc + (t.duration_ms || 0), 0) || 1;
 
-  const toggleStep = (idx) => {
-    setExpandedStep(expandedStep === idx ? null : idx);
+  const handleCopy = (e, idx, obj) => {
+    e.stopPropagation();
+    navigator.clipboard?.writeText(JSON.stringify(obj, null, 2));
+    setCopiedIdx(idx);
+    setTimeout(() => setCopiedIdx(null), 1500);
   };
 
   return (
-    <div>
-      {/* LangSmith cloud status banner */}
-      <div className="langsmith-banner">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+      {/* LangSmith Observatory Strip */}
+      <div style={{
+        background: 'var(--ink-950)',
+        color: '#FFFFFF',
+        borderRadius: 'var(--r-md)',
+        padding: '1.35rem 1.6rem',
+        border: '1px solid rgba(255,255,255,0.08)',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: '1rem',
+      }}>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '.6rem' }}>
-            <Cpu size={20} color="var(--sage-400)" />
-            <span style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--white)' }}>LangSmith Tracing & Observability</span>
-            <span className="badge badge-sage" style={{ fontSize: '.7rem', background: 'rgba(78,136,96,.35)', color: 'var(--sage-200)' }}>Active</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: 4 }}>
+            <PulseBeacon color="#2DD4BF" />
+            <span style={{ fontWeight: 700, fontSize: '1rem' }}>LangSmith V2 &amp; State Machine Telemetry</span>
+            <span className="gg-pill gg-pill-dark mono" style={{ fontSize: '0.68rem', color: '#5EEAD4' }}>Active</span>
           </div>
-          <p style={{ color: 'var(--sand-300)', fontSize: '.84rem', marginTop: '.4rem', maxWidth: 620 }}>
-            Every execution node in the LangGraph state machine streams detailed execution telemetry, latency profiling, and input/output states to LangSmith.
-          </p>
-          <div className="langsmith-meta">
-            <span>Project: <strong style={{ color: 'var(--sand-100)' }}>GenomeGuide</strong></span>
-            <span>Endpoint: <code style={{ color: 'var(--sand-100)', fontSize: '.76rem' }}>api.smith.langchain.com</code></span>
-            <span>Tracing: <strong style={{ color: 'var(--sage-400)' }}>V2 Enabled</strong></span>
+          <div className="mono" style={{ fontSize: '0.75rem', color: '#94A3B8', display: 'flex', flexWrap: 'wrap', gap: '1.25rem', marginTop: 6 }}>
+            <span>Project: <strong style={{ color: '#F8FAFC' }}>GenomeGuide</strong></span>
+            <span>Endpoint: <strong style={{ color: '#F8FAFC' }}>api.smith.langchain.com</strong></span>
           </div>
         </div>
-        <div style={{ textAlign: 'right' }}>
-          <a
-            href="https://smith.langchain.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-glass"
-            style={{ fontSize: '.82rem', padding: '.5rem 1rem' }}
-          >
-            Open LangSmith Dashboard <ExternalLink size={12} />
-          </a>
-        </div>
+
+        <a
+          href="https://smith.langchain.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="gg-btn gg-btn-outline"
+          style={{ background: '#111827', color: '#F8FAFC', borderColor: 'rgba(255,255,255,0.16)', fontSize: '0.8rem' }}
+        >
+          Open LangSmith <ExternalLink size={13} />
+        </a>
       </div>
 
-      {/* If traces are recorded */}
       {traces.length > 0 ? (
-        <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '.75rem' }}>
-            <div>
-              <h3>Agent Execution Pipeline</h3>
-              <p style={{ fontSize: '.85rem', color: 'var(--char-500)', marginTop: '.2rem' }}>
-                Total latency: <strong>{totalDuration}ms</strong> across {traces.length} state machine nodes. Click any agent step to inspect inputs & outputs.
-              </p>
+        <>
+          {/* Proportional Latency Waterfall */}
+          <SpotlightCard style={{ padding: '1.35rem 1.5rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1rem' }}>
+              <div>
+                <h4 style={{ fontSize: '0.92rem' }}>Agent Latency Waterfall</h4>
+                <div className="mono-num" style={{ fontSize: '0.74rem', color: 'var(--ink-500)', marginTop: 2 }}>
+                  {traces.length} execution nodes · Total stage sum: {totalDuration} ms
+                </div>
+              </div>
+              <span className="gg-pill gg-pill-accent mono">
+                {result?.parsed?.gene} {result?.parsed?.hgvs_c}
+              </span>
             </div>
-            <span className="badge badge-neutral" style={{ fontFamily: 'JetBrains Mono', fontSize: '.78rem' }}>
-              Variant: {result?.parsed?.gene} {result?.parsed?.hgvs_c}
-            </span>
-          </div>
 
-          <div className="trace-timeline">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              {traces.map((t, i) => {
+                const pct = Math.max(4, ((t.duration_ms || 0) / totalDuration) * 100);
+                return (
+                  <div key={i} style={{ display: 'grid', gridTemplateColumns: '150px 1fr 72px', alignItems: 'center', gap: '0.75rem', fontSize: '0.77rem' }}>
+                    <span style={{ fontWeight: 600, color: 'var(--ink-800)' }}>{t.agent}</span>
+                    <div style={{ height: 9, background: 'var(--bg-subtle)', borderRadius: 999, overflow: 'hidden', border: '1px solid var(--border)' }}>
+                      <motion.div
+                        initial={{ width: 0 }}
+                        animate={{ width: `${pct}%` }}
+                        transition={{ duration: 0.6, delay: i * 0.05 }}
+                        style={{
+                          height: '100%',
+                          borderRadius: 999,
+                          background: t.type?.includes('Deterministic') ? '#0D9488' : t.type?.includes('API') ? '#2563EB' : '#334155',
+                        }}
+                      />
+                    </div>
+                    <span className="mono-num" style={{ textAlign: 'right', color: 'var(--ink-600)' }}>{t.duration_ms} ms</span>
+                  </div>
+                );
+              })}
+            </div>
+          </SpotlightCard>
+
+          {/* Expandable Step Inspector */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
             {traces.map((trace, idx) => {
               const isOpen = expandedStep === idx;
               return (
-                <div key={idx} className="trace-card">
-                  <div className={`trace-header ${isOpen ? 'open' : ''}`} onClick={() => toggleStep(idx)}>
-                    <div className="trace-step-title">
-                      <span style={{ fontFamily: 'JetBrains Mono', fontSize: '.75rem', opacity: .6, width: 22 }}>#{idx + 1}</span>
-                      <Activity size={15} color="var(--sage-600)" />
-                      <span>{trace.agent}</span>
-                      <span className="badge badge-neutral" style={{ fontSize: '.68rem', padding: '.15rem .45rem' }}>{trace.step}</span>
+                <div key={idx} className="gg-card" style={{ overflow: 'hidden' }}>
+                  <div
+                    onClick={() => setExpandedStep(isOpen ? null : idx)}
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      padding: '0.9rem 1.2rem',
+                      cursor: 'pointer',
+                      background: isOpen ? 'var(--bg-subtle)' : 'var(--bg-surface)',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+                      <span className="mono-num" style={{ fontSize: '0.72rem', color: 'var(--ink-400)', fontWeight: 700 }}>
+                        0{idx + 1}
+                      </span>
+                      <span style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--ink-900)' }}>{trace.agent}</span>
+                      <span className="gg-pill gg-pill-neutral">{trace.step}</span>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                      <span className="trace-latency-badge"><Clock size={11} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 3 }} />{trace.duration_ms} ms</span>
-                      {isOpen ? <ChevronUp size={16} color="var(--char-400)" /> : <ChevronDown size={16} color="var(--char-400)" />}
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                      <span className="gg-pill gg-pill-neutral mono-num">
+                        <Clock size={11} /> {trace.duration_ms} ms
+                      </span>
+                      {isOpen ? <ChevronUp size={16} color="var(--ink-500)" /> : <ChevronDown size={16} color="var(--ink-500)" />}
                     </div>
                   </div>
-                  {isOpen && (
-                    <motion.div
-                      className="trace-body"
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      transition={{ duration: .2 }}
-                    >
-                      <div className="trace-box">
-                        <div className="trace-box-label">Input Context</div>
-                        <pre className="trace-json">{JSON.stringify(trace.inputs, null, 2)}</pre>
-                      </div>
-                      <div className="trace-box">
-                        <div className="trace-box-label">Output State Emitted</div>
-                        <pre className="trace-json">{JSON.stringify(trace.outputs, null, 2)}</pre>
-                      </div>
-                    </motion.div>
-                  )}
+
+                  <AnimatePresence>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.2 }}
+                        style={{ overflow: 'hidden', borderTop: '1px solid var(--border)' }}
+                      >
+                        <div style={{ padding: '1rem 1.2rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem', background: 'var(--bg-canvas)' }}>
+                          {[
+                            { label: 'Input Context', val: trace.inputs },
+                            { label: 'Output State Emitted', val: trace.outputs },
+                          ].map((box, bi) => (
+                            <div key={bi}>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                                <span className="mono" style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--ink-500)' }}>
+                                  {box.label}
+                                </span>
+                                {bi === 1 && (
+                                  <button
+                                    type="button"
+                                    className="gg-chip"
+                                    style={{ padding: '0.15rem 0.5rem', fontSize: '0.66rem' }}
+                                    onClick={(e) => handleCopy(e, idx, trace.outputs)}
+                                  >
+                                    {copiedIdx === idx ? <><CheckCheck size={11} /> Copied</> : <><Copy size={11} /> Copy JSON</>}
+                                  </button>
+                                )}
+                              </div>
+                              <pre className="mono" style={{
+                                background: 'var(--ink-950)',
+                                color: '#E2E8F0',
+                                padding: '0.85rem',
+                                borderRadius: 'var(--r-sm)',
+                                fontSize: '0.73rem',
+                                lineHeight: 1.55,
+                                maxHeight: 220,
+                                overflow: 'auto',
+                              }}>
+                                {JSON.stringify(box.val, null, 2)}
+                              </pre>
+                            </div>
+                          ))}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               );
             })}
           </div>
-        </div>
+        </>
       ) : (
-        <div className="empty-state">
-          <div style={{ width: 54, height: 54, borderRadius: '50%', background: 'var(--sand-200)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto .5rem' }}>
-            <Cpu size={28} color="var(--char-500)" />
-          </div>
-          <h4>No Live Traces Yet</h4>
-          <p style={{ fontSize: '.9rem', maxWidth: 360, color: 'var(--char-500)' }}>
-            Analyze a variant in the <strong>Variant Analyzer</strong> tab to stream live telemetry, per-agent latencies, and LangSmith node executions here.
+        <div className="gg-card" style={{ padding: '3.5rem 2rem', textAlign: 'center' }}>
+          <Cpu size={32} color="var(--ink-400)" style={{ margin: '0 auto 0.75rem' }} />
+          <h4>No Execution Traces Yet</h4>
+          <p style={{ fontSize: '0.88rem', color: 'var(--ink-500)', maxWidth: 380, margin: '0.4rem auto 0' }}>
+            Run an analysis in the <strong>Variant Analyzer</strong> tab to stream per-agent latencies and JSON state transitions here.
           </p>
         </div>
       )}
@@ -510,23 +211,35 @@ function TracesTab({ result }) {
   );
 }
 
-/* ══════════════════════════════════════════════════════════
-   APP DASHBOARD (main export)
-══════════════════════════════════════════════════════════ */
 export default function AppDashboard() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState('analyzer');
   const [apiOnline, setApiOnline] = useState(null);
   const [input, setInput] = useState('');
   const [examples, setExamples] = useState([]);
+  const autoLaunchedRef = useRef(false);
+
   const { status, result, error, analyze, reset, getStepStatus, PIPELINE_STEPS } = useVariantAnalysis();
 
   useEffect(() => {
     fetchExamples().then(setExamples);
     healthCheck()
-      .then(d => setApiOnline(d.status === 'ok'))
+      .then((d) => setApiOnline(d.status === 'ok'))
       .catch(() => setApiOnline(false));
   }, []);
+
+  // Support deep-link ?variant=... from Landing Page quick-launch chips
+  useEffect(() => {
+    const q = searchParams.get('variant');
+    if (q && !autoLaunchedRef.current) {
+      autoLaunchedRef.current = true;
+      setInput(q);
+      setActiveTab('analyzer');
+      analyze(q);
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, analyze, setSearchParams]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -534,246 +247,354 @@ export default function AppDashboard() {
     analyze(input.trim());
   };
 
-  const handleExample = (v) => { setInput(v); reset(); };
+  const handleExample = (v) => {
+    setInput(v);
+    analyze(v);
+  };
 
-  const topbarInfo = {
-    analyzer: { title: 'Variant Analyzer', sub: 'Enter HGVS notation → live ClinVar + gnomAD + PubMed RAG + ACMG classification' },
-    traces:   { title: 'Pipeline Traces & Observability', sub: 'LangSmith tracing & per-agent execution latency, inputs & outputs' },
-    eval:     { title: 'Eval Metrics',     sub: '50 held-out ClinVar variants · Classification accuracy · Directional errors' },
+  const topbarMeta = {
+    analyzer: { title: 'Variant Analyzer', sub: 'HGVS → ClinVar + gnomAD 7-Pop + Ensembl VEP + MyVariant + ClinGen Bayesian ACMG' },
+    triage:   { title: 'Batch VCF / HGVS Triage', sub: 'Prioritize up to 25 variants from Pathogenic → Hot VUS → Benign' },
+    traces:   { title: 'Pipeline Traces', sub: 'LangSmith v2 observability & per-agent execution latency waterfall' },
+    eval:     { title: 'Empirical Benchmarks', sub: '300-variant 4-bucket stress test · Calibration ECE · Directional safety' },
   };
 
   return (
-    <div className="app-layout">
-      {/* ── Sidebar ── */}
-      <aside className="sidebar">
-        <div className="sidebar-logo">
-          <div className="sidebar-logo-badge">
-            <Dna size={20} color="var(--sage-400)" strokeWidth={2} />
+    <div className="ws-shell">
+      {/* Left Architectural Sidebar */}
+      <aside className="ws-sidebar">
+        <div
+          onClick={() => navigate('/')}
+          style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', padding: '0.25rem 0.5rem', cursor: 'pointer' }}
+        >
+          <div className="gg-brand-mark">
+            <Dna size={18} strokeWidth={2.2} />
           </div>
           <div>
-            <div className="sidebar-logo-text">GenomeGuide</div>
-            <div className="sidebar-logo-sub">Clinical Genomics</div>
+            <div style={{ fontWeight: 800, fontSize: '0.98rem', color: 'var(--ink-900)', letterSpacing: '-0.02em' }}>
+              GenomeGuide
+            </div>
+            <div className="mono" style={{ fontSize: '0.66rem', color: 'var(--ink-400)' }}>
+              V2.0 WORKSTATION
+            </div>
           </div>
         </div>
 
-        <nav className="sidebar-nav">
-          <div className="sidebar-section-label">Tools</div>
-          {NAV.map(item => (
-            <div key={item.id} className={`sidebar-item ${activeTab === item.id ? 'active' : ''}`} onClick={() => setActiveTab(item.id)}>
-              {item.icon} {item.label}
-            </div>
-          ))}
+        <div className="ws-nav-group">
+          <div className="ws-section-label">Workspace</div>
+          {NAV.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.id)}
+                className={`ws-nav-btn ${isActive ? 'active' : ''}`}
+              >
+                {isActive && (
+                  <motion.div
+                    layoutId="ws-active-pill"
+                    className="ws-nav-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                  />
+                )}
+                <Icon size={16} />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
 
-          <div className="sidebar-section-label" style={{ marginTop: '1.25rem' }}>Data Sources</div>
+          <div className="ws-section-label" style={{ marginTop: '1.25rem' }}>Live Sources</div>
           {[
-            { label: 'ClinVar NCBI', href: 'https://www.ncbi.nlm.nih.gov/clinvar/', icon: <Database size={15} /> },
-            { label: 'gnomAD Browser', href: 'https://gnomad.broadinstitute.org', icon: <Dna size={15} /> },
-          ].map(l => (
-            <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" className="sidebar-item">
-              <span style={{ display: 'flex', alignItems: 'center' }}>{l.icon}</span> {l.label} <ExternalLink size={11} style={{ marginLeft: 'auto', opacity: .5 }} />
+            { label: 'NCBI ClinVar', href: 'https://www.ncbi.nlm.nih.gov/clinvar/' },
+            { label: 'gnomAD v4', href: 'https://gnomad.broadinstitute.org' },
+            { label: 'Ensembl VEP', href: 'https://rest.ensembl.org' },
+            { label: 'UniProtKB', href: 'https://www.uniprot.org' },
+          ].map((link) => (
+            <a
+              key={link.label}
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ws-nav-btn"
+              style={{ fontSize: '0.8rem' }}
+            >
+              <Database size={14} />
+              <span style={{ flex: 1 }}>{link.label}</span>
+              <ExternalLink size={11} style={{ opacity: 0.45 }} />
             </a>
           ))}
-        </nav>
+        </div>
 
-        <div className="sidebar-footer">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '.5rem', marginBottom: '.75rem' }}>
-            <span className={`status-dot ${apiOnline ? 'status-online' : 'status-offline'}`} />
-            <span className="status-label">API {apiOnline === null ? 'checking...' : apiOnline ? 'online' : 'offline'}</span>
+        <div style={{ marginTop: 'auto', paddingTop: '1rem', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0 0.5rem', fontSize: '0.78rem', color: 'var(--ink-600)' }}>
+            <PulseBeacon color={apiOnline ? '#059669' : (apiOnline === false ? '#DC2626' : '#94A3B8')} />
+            <span>API {apiOnline === null ? 'checking...' : apiOnline ? 'connected' : 'offline'}</span>
           </div>
-          <a href="/" onClick={(e) => { e.preventDefault(); navigate('/'); }}>
-            <ArrowLeft size={14} /> Back to Landing
-          </a>
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="gg-btn gg-btn-outline"
+            style={{ width: '100%', justifyContent: 'flex-start', padding: '0.5rem 0.75rem', fontSize: '0.8rem' }}
+          >
+            <ArrowLeft size={14} /> Back to Overview
+          </button>
         </div>
       </aside>
 
-      {/* ── Main ── */}
-      <div className="app-main">
+      {/* Main Column */}
+      <div className="ws-main">
         {/* Topbar */}
-        <div className="app-topbar">
+        <header className="ws-topbar">
           <div>
-            <div className="topbar-title">{topbarInfo[activeTab].title}</div>
-            <div className="topbar-sub">{topbarInfo[activeTab].sub}</div>
+            <div style={{ fontWeight: 700, fontSize: '0.98rem', color: 'var(--ink-900)' }}>
+              {topbarMeta[activeTab].title}
+            </div>
+            <div style={{ fontSize: '0.75rem', color: 'var(--ink-500)' }}>
+              {topbarMeta[activeTab].sub}
+            </div>
           </div>
-          <div className="topbar-right">
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
             {activeTab === 'analyzer' && status !== 'idle' && (
-              <button className="btn btn-ghost" style={{ padding: '.45rem .9rem', fontSize: '.82rem' }} onClick={() => { reset(); setInput(''); }}>
+              <button
+                type="button"
+                className="gg-btn gg-btn-outline"
+                style={{ padding: '0.4rem 0.8rem', fontSize: '0.78rem' }}
+                onClick={() => { reset(); setInput(''); }}
+              >
                 <X size={13} /> Clear
               </button>
             )}
-            <span className="badge badge-sage">5-Criterion ACMG MVP</span>
+            <span className="gg-pill gg-pill-accent mono">ClinGen Bayesian V2</span>
           </div>
+        </header>
+
+        {/* Mobile Tab Strip */}
+        <div className="ws-mobile-tabs">
+          {NAV.map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.id)}
+                className="gg-chip"
+                style={{
+                  background: active ? 'var(--ink-900)' : 'var(--bg-subtle)',
+                  color: active ? '#FFFFFF' : 'var(--ink-700)',
+                  borderColor: active ? 'var(--ink-900)' : 'var(--border)',
+                }}
+              >
+                <Icon size={13} /> {item.label}
+              </button>
+            );
+          })}
         </div>
 
-        {/* Content */}
-        <div className="app-content">
+        {/* Tab Body */}
+        <main className="ws-content">
           <AnimatePresence mode="wait">
-            {/* ──────────── ANALYZER TAB ──────────── */}
             {activeTab === 'analyzer' && (
-              <motion.div key="analyzer" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: .35 }}>
-                <div className="analyzer-flow">
-                  {/* ── TOP: Search & Input Card ── */}
-                  <div className="search-card">
-                    <div className="search-header">
-                      <div className="search-header-icon">
-                        <Microscope size={20} color="var(--sage-600)" />
-                      </div>
-                      <div>
-                        <div className="search-header-title">Genetic Variant Interpretation</div>
-                        <div className="search-header-sub">Enter standard HGVS notation to trigger multi-agent classification & literature retrieval</div>
-                      </div>
+              <motion.div
+                key="analyzer"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.25 }}
+                style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}
+              >
+                {/* Command Search Box */}
+                <div className="gg-command-box">
+                  <form onSubmit={handleSubmit} className="gg-input-row">
+                    <div className="gg-input-wrap">
+                      <Search size={16} color="var(--ink-400)" style={{ position: 'absolute', left: 14, pointerEvents: 'none' }} />
+                      <input
+                        id="variant-inp"
+                        className="gg-input"
+                        type="text"
+                        placeholder="Enter HGVS variant, e.g. BRCA1 c.68_69delAG or NM_007294.4(BRCA1):c.5152+6del"
+                        value={input}
+                        onChange={(e) => setInput(e.target.value)}
+                        disabled={status === 'loading'}
+                        autoComplete="off"
+                        spellCheck={false}
+                      />
                     </div>
+                    <button
+                      id="analyze-btn"
+                      type="submit"
+                      className="gg-btn gg-btn-accent"
+                      disabled={status === 'loading' || !input.trim()}
+                      style={{ height: 46, padding: '0 1.45rem' }}
+                    >
+                      {status === 'loading'
+                        ? <><Loader2 size={15} className="spinning" /> Analyzing...</>
+                        : <><FlaskConical size={15} /> Analyze Variant</>
+                      }
+                    </button>
+                  </form>
 
-                    {/* Quick Example Chips */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '.6rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
-                      <span style={{ fontSize: '.74rem', fontWeight: 600, color: 'var(--char-500)', textTransform: 'uppercase', letterSpacing: '.06em' }}>Quick Examples:</span>
-                      <div className="chip-row" style={{ margin: 0 }}>
-                        {examples.map(ex => (
-                          <button key={ex.variant} id={`chip-${ex.gene}`} className="chip" onClick={() => handleExample(ex.variant)} title={ex.description}>
-                            {ex.label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Input Form */}
-                    <form onSubmit={handleSubmit} style={{ display: 'flex', gap: '.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
-                      <div style={{ flex: 1, minWidth: 260 }}>
-                        <input
-                          id="variant-inp"
-                          className="inp"
-                          type="text"
-                          placeholder="e.g. BRCA1 c.68_69delAG or CFTR c.1521_1523delCTT"
-                          value={input}
-                          onChange={e => setInput(e.target.value)}
-                          disabled={status === 'loading'}
-                          autoComplete="off"
-                          spellCheck={false}
-                        />
-                      </div>
-                      <button id="analyze-btn" type="submit" className="btn btn-sage" disabled={status === 'loading' || !input.trim()} style={{ height: '46px', padding: '0 1.75rem', fontSize: '.92rem' }}>
-                        {status === 'loading'
-                          ? <><Loader2 size={16} className="spinning" /> Analyzing...</>
-                          : <><FlaskConical size={16} /> Analyze Variant</>
-                        }
+                  {/* Quick Example Chips */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap', marginTop: '0.9rem' }}>
+                    <span className="mono" style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--ink-400)', marginRight: 4 }}>
+                      Examples:
+                    </span>
+                    {examples.map((ex) => (
+                      <button
+                        key={ex.variant}
+                        id={`chip-${ex.gene}`}
+                        type="button"
+                        className="gg-chip"
+                        onClick={() => handleExample(ex.variant)}
+                        title={ex.description}
+                      >
+                        {ex.label}
                       </button>
-                    </form>
-
-                    {/* Error Notice */}
-                    <AnimatePresence>
-                      {status === 'error' && error && (
-                        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                          style={{ marginTop: '1rem', padding: '.9rem 1.1rem', background: 'var(--rose-50)', border: '1px solid var(--rose-100)', borderRadius: 'var(--r-sm)', fontSize: '.84rem', color: 'var(--rose-600)', display: 'flex', gap: '.6rem', alignItems: 'center' }}>
-                          <AlertTriangle size={15} style={{ flexShrink: 0 }} /> {error}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                    ))}
                   </div>
 
-                  {/* ── PIPELINE PROGRESS MODAL OVERLAY ── */}
+                  {/* Error Banner */}
                   <AnimatePresence>
-                    {status === 'loading' && (
+                    {status === 'error' && error && (
                       <motion.div
-                        className="modal-overlay"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: .2 }}
+                        initial={{ opacity: 0, height: 0, marginTop: 0 }}
+                        animate={{ opacity: 1, height: 'auto', marginTop: 12 }}
+                        exit={{ opacity: 0, height: 0, marginTop: 0 }}
+                        style={{
+                          padding: '0.8rem 1rem',
+                          background: 'var(--path-bg)',
+                          border: '1px solid var(--path-border)',
+                          borderRadius: 'var(--r-sm)',
+                          fontSize: '0.82rem',
+                          color: 'var(--path-ink)',
+                          display: 'flex',
+                          gap: '0.55rem',
+                          alignItems: 'center',
+                        }}
                       >
-                        <motion.div
-                          className="pipeline-modal"
-                          initial={{ opacity: 0, scale: .92, y: 15 }}
-                          animate={{ opacity: 1, scale: 1, y: 0 }}
-                          exit={{ opacity: 0, scale: .95, y: 10 }}
-                          transition={{ duration: .25 }}
-                        >
-                          <div className="pipeline-modal-header">
-                            <div className="pipeline-modal-icon">
-                              <Dna size={22} color="var(--sage-600)" />
-                            </div>
-                            <div>
-                              <div style={{ fontFamily: 'Playfair Display, serif', fontSize: '1.25rem', fontWeight: 600, color: 'var(--char-900)' }}>
-                                Pipeline Progress
-                              </div>
-                              <div style={{ fontSize: '.82rem', color: 'var(--char-500)', marginTop: '.15rem' }}>
-                                Multi-agent interpretation running for <strong style={{ color: 'var(--char-800)' }}>{input}</strong>
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="pipeline-modal-body">
-                            <div className="progress-list-modal">
-                              {PIPELINE_STEPS.map((step, idx) => {
-                                const st = getStepStatus(step.id);
-                                return (
-                                  <div key={step.id} className={`modal-prog-item ${st === 'active' ? 'modal-prog-active' : ''} ${st === 'done' ? 'modal-prog-done' : ''}`}>
-                                    <div className={`prog-dot prog-${st === 'done' ? 'done' : st === 'active' ? 'run' : 'wait'}`}>
-                                      {st === 'done' ? <Check size={13} strokeWidth={2.5} /> :
-                                       st === 'active' ? <Loader2 size={13} className="spinning" /> :
-                                       <span style={{ fontSize: '.72rem', opacity: .7 }}>{idx + 1}</span>}
-                                    </div>
-                                    <div style={{ flex: 1 }}>
-                                      <div className="modal-prog-label">{step.label}</div>
-                                      <div className="modal-prog-agent">{step.agent}</div>
-                                    </div>
-                                    {st === 'active' && (
-                                      <span className="badge badge-sage" style={{ fontSize: '.68rem', padding: '.2rem .55rem' }}>
-                                        Running...
-                                      </span>
-                                    )}
-                                    {st === 'done' && (
-                                      <span style={{ color: 'var(--sage-600)', fontSize: '.76rem', fontWeight: 600 }}>
-                                        ✓ Done
-                                      </span>
-                                    )}
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        </motion.div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-
-                  {/* ── RESULTS (DOWN BELOW INPUT) ── */}
-                  <AnimatePresence mode="wait">
-                    {status === 'idle' && (
-                      <motion.div key="idle" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="empty-state">
-                        <div className="empty-icon-wrap">
-                          <Dna size={36} strokeWidth={1.5} color="var(--sage-600)" />
-                        </div>
-                        <h4>Ready to Interpret Genetic Variants</h4>
-                        <p style={{ fontSize: '.92rem', maxWidth: 380, color: 'var(--char-500)' }}>
-                          Type an HGVS variant notation above or select one of the pre-curated examples to run the live ACMG clinical pipeline.
-                        </p>
-                      </motion.div>
-                    )}
-
-                    {status === 'success' && result && (
-                      <motion.div key="result" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .4 }}>
-                        <ResultsPanel result={result} />
+                        <AlertTriangle size={15} style={{ flexShrink: 0 }} /> {error}
                       </motion.div>
                     )}
                   </AnimatePresence>
                 </div>
+
+                {/* Inline Real-Time Streaming Telemetry Stepper */}
+                <AnimatePresence>
+                  {status === 'loading' && (
+                    <motion.div
+                      key="live-stepper"
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -8 }}
+                      className="gg-card"
+                      style={{ padding: '1.35rem 1.5rem' }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+                          <PulseBeacon color="#0D9488" />
+                          <span style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--ink-900)' }}>
+                            Executing Live Multi-Agent Pipeline
+                          </span>
+                        </div>
+                        <span className="mono" style={{ fontSize: '0.75rem', color: 'var(--ink-500)' }}>{input}</span>
+                      </div>
+
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: '0.65rem' }}>
+                        {PIPELINE_STEPS.map((step, idx) => {
+                          const st = getStepStatus(step.id);
+                          const isDone = st === 'done';
+                          const isActive = st === 'active';
+                          return (
+                            <div
+                              key={step.id}
+                              style={{
+                                padding: '0.75rem 0.85rem',
+                                borderRadius: 'var(--r-sm)',
+                                border: `1px solid ${isActive ? 'var(--accent-border)' : isDone ? 'var(--ben-border)' : 'var(--border)'}`,
+                                background: isActive ? 'var(--accent-soft)' : isDone ? 'var(--ben-bg)' : 'var(--bg-canvas)',
+                                display: 'flex',
+                                alignItems: 'flex-start',
+                                gap: '0.55rem',
+                                transition: 'all 0.2s ease',
+                              }}
+                            >
+                              <div style={{
+                                width: 22,
+                                height: 22,
+                                borderRadius: '50%',
+                                flexShrink: 0,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                fontSize: '0.7rem',
+                                fontWeight: 700,
+                                background: isDone ? '#059669' : isActive ? '#0D9488' : 'var(--bg-inset)',
+                                color: isDone || isActive ? '#FFFFFF' : 'var(--ink-600)',
+                              }}>
+                                {isDone ? <Check size={12} strokeWidth={2.8} /> : isActive ? <Loader2 size={12} className="spinning" /> : idx + 1}
+                              </div>
+                              <div style={{ minWidth: 0 }}>
+                                <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--ink-900)', lineHeight: 1.3 }}>
+                                  {step.label}
+                                </div>
+                                <div style={{ fontSize: '0.68rem', color: 'var(--ink-500)', marginTop: 2 }}>
+                                  {step.agent}
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                {/* Idle Empty State */}
+                {status === 'idle' && (
+                  <div className="gg-card" style={{ padding: '4rem 2rem', textAlign: 'center', borderStyle: 'dashed' }}>
+                    <div style={{ width: 52, height: 52, borderRadius: 14, background: 'var(--accent-soft)', border: '1px solid var(--accent-border)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem', color: 'var(--accent-hover)' }}>
+                      <Dna size={26} />
+                    </div>
+                    <h4 style={{ fontSize: '1.05rem', marginBottom: 6 }}>Ready to Interpret Genetic Variants</h4>
+                    <p style={{ fontSize: '0.88rem', color: 'var(--ink-500)', maxWidth: 440, margin: '0 auto' }}>
+                      Enter any HGVS notation above or select a curated clinical example to trigger live ClinVar, gnomAD 7-ancestry, Ensembl VEP, MyVariant, and PubMed RAG.
+                    </p>
+                  </div>
+                )}
+
+                {/* Unified Bento Results Report */}
+                {status === 'success' && result && <ResultsReport result={result} />}
               </motion.div>
             )}
 
-            {/* ──────────── TRACES TAB ──────────── */}
+            {activeTab === 'triage' && (
+              <motion.div key="triage" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.25 }}>
+                <BatchVcfTriage
+                  onSelectVariant={(variantStr) => {
+                    setInput(variantStr);
+                    setActiveTab('analyzer');
+                    analyze(variantStr);
+                  }}
+                />
+              </motion.div>
+            )}
+
             {activeTab === 'traces' && (
-              <motion.div key="traces" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: .35 }}>
+              <motion.div key="traces" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.25 }}>
                 <TracesTab result={result} />
               </motion.div>
             )}
 
-            {/* ──────────── EVAL TAB ──────────── */}
             {activeTab === 'eval' && (
-              <motion.div key="eval" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: .35 }}>
-                <EvalTab />
+              <motion.div key="eval" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.25 }}>
+                <MetricsDashboard compact={true} />
               </motion.div>
             )}
           </AnimatePresence>
-        </div>
+        </main>
       </div>
     </div>
   );

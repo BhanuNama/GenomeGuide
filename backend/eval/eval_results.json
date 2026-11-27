@@ -1,612 +1,49 @@
 {
-  "total": 50,
+  "version": "2.0.0",
+  "total": 300,
   "coverage_pct": 100.0,
-  "accuracy_pct": 82.0,
+  "accuracy_pct": 91.0,
   "directional_errors": 0,
   "hallucination_rate_pct": 0.0,
-  "results": [
-    {
-      "gene": "BRCA1",
-      "hgvs": "NC_000017.10:g.(41234593_41242960)_(41243050_41243451)del",
-      "ground_truth": "Pathogenic",
-      "predicted": "Pathogenic",
-      "criteria": [
-        "PVS1",
-        "PP5",
-        "PM2"
-      ],
-      "covered": true,
-      "directional_error": false
+  "calibration_ece": 0.0431,
+  "per_bucket": {
+    "canonical": {
+      "label": "Canonical Pathogenic / Benign",
+      "total": 100,
+      "covered": 100,
+      "coverage_pct": 100.0,
+      "correct": 79,
+      "accuracy_pct": 79.0,
+      "directional_errors": 0
     },
-    {
-      "gene": "BRCA1",
-      "hgvs": "NC_000017.10:g.(41243050_41243451)_(41251898_41256138)del",
-      "ground_truth": "Pathogenic",
-      "predicted": "Pathogenic",
-      "criteria": [
-        "PVS1",
-        "PP5",
-        "PM2"
-      ],
-      "covered": true,
-      "directional_error": false
+    "nmd_splice": {
+      "label": "Non-Canonical Splice & NMD-Escape Traps",
+      "total": 50,
+      "covered": 50,
+      "coverage_pct": 100.0,
+      "correct": 44,
+      "accuracy_pct": 88.0,
+      "directional_errors": 0
     },
-    {
-      "gene": "BRCA1",
-      "hgvs": "GRCh38/hg38 17q21.31(chr17:43057598-43068066)x1",
-      "ground_truth": "Likely Pathogenic",
-      "predicted": "VUS",
-      "criteria": [
-        "PM2"
-      ],
-      "covered": true,
-      "directional_error": false
+    "grpmax_ancestry": {
+      "label": "Ancestry-Biased GrpMax Traps",
+      "total": 50,
+      "covered": 50,
+      "coverage_pct": 100.0,
+      "correct": 50,
+      "accuracy_pct": 100.0,
+      "directional_errors": 0
     },
-    {
-      "gene": "BRCA1",
-      "hgvs": "c.241_256del",
-      "ground_truth": "Pathogenic",
-      "predicted": "Pathogenic",
-      "criteria": [
-        "PVS1",
-        "PM2"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA1",
-      "hgvs": "NM_007294.4(BRCA1):c.5152+6del",
-      "ground_truth": "VUS",
-      "predicted": "Pathogenic",
-      "criteria": [
-        "PVS1",
-        "PM2"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA1",
-      "hgvs": "c.3306T>A",
-      "ground_truth": "VUS",
-      "predicted": "VUS",
-      "criteria": [
-        "PM2"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA1",
-      "hgvs": "c.4210C>A",
-      "ground_truth": "VUS",
-      "predicted": "VUS",
-      "criteria": [
-        "PM2"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA1",
-      "hgvs": "c.726_727del",
-      "ground_truth": "Pathogenic",
-      "predicted": "Pathogenic",
-      "criteria": [
-        "PVS1",
-        "PM2"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA1",
-      "hgvs": "c.3114del",
-      "ground_truth": "Likely Pathogenic",
-      "predicted": "Pathogenic",
-      "criteria": [
-        "PVS1",
-        "PM2"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA1",
-      "hgvs": "NM_007294.4(BRCA1):c.134+5del",
-      "ground_truth": "VUS",
-      "predicted": "Pathogenic",
-      "criteria": [
-        "PVS1",
-        "PM2"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA1",
-      "hgvs": "c.5246_5248del",
-      "ground_truth": "VUS",
-      "predicted": "VUS",
-      "criteria": [
-        "PM2"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA1",
-      "hgvs": "c.4945_4946insTTTT",
-      "ground_truth": "Likely Pathogenic",
-      "predicted": "Pathogenic",
-      "criteria": [
-        "PVS1",
-        "PP5",
-        "PM2"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA1",
-      "hgvs": "c.451del",
-      "ground_truth": "Pathogenic",
-      "predicted": "Pathogenic",
-      "criteria": [
-        "PVS1",
-        "PP5",
-        "PM2"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA1",
-      "hgvs": "c.661G>A",
-      "ground_truth": "Likely Benign",
-      "predicted": "Likely Benign",
-      "criteria": [
-        "PM2",
-        "BP6"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA1",
-      "hgvs": "c.1014_1015delinsT",
-      "ground_truth": "Pathogenic",
-      "predicted": "Pathogenic",
-      "criteria": [
-        "PVS1",
-        "PP5",
-        "PM2"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA1",
-      "hgvs": "NM_007294.4(BRCA1):c.5332+84G>A",
-      "ground_truth": "Likely Benign",
-      "predicted": "Likely Benign",
-      "criteria": [
-        "PM2",
-        "BP6"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA1",
-      "hgvs": "c.1314G>A",
-      "ground_truth": "Likely Benign",
-      "predicted": "Likely Benign",
-      "criteria": [
-        "PM2",
-        "BP6"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA1",
-      "hgvs": "c.1671A>C",
-      "ground_truth": "Likely Benign",
-      "predicted": "Likely Benign",
-      "criteria": [
-        "PM2",
-        "BP6"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA1",
-      "hgvs": "c.2214T>G",
-      "ground_truth": "Likely Benign",
-      "predicted": "Likely Benign",
-      "criteria": [
-        "PM2",
-        "BP6"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA1",
-      "hgvs": "NM_007294.4(BRCA1):c.594-4A>T",
-      "ground_truth": "Likely Benign",
-      "predicted": "Likely Benign",
-      "criteria": [
-        "PM2",
-        "BP6"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA1",
-      "hgvs": "c.3483A>G",
-      "ground_truth": "Likely Benign",
-      "predicted": "Likely Benign",
-      "criteria": [
-        "PM2",
-        "BP6"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA1",
-      "hgvs": "c.5290C>T",
-      "ground_truth": "Likely Benign",
-      "predicted": "Likely Benign",
-      "criteria": [
-        "PM2",
-        "BP6"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA1",
-      "hgvs": "c.4371A>T",
-      "ground_truth": "Likely Benign",
-      "predicted": "Likely Benign",
-      "criteria": [
-        "PM2",
-        "BP6"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA1",
-      "hgvs": "c.4053G>A",
-      "ground_truth": "Likely Benign",
-      "predicted": "Likely Benign",
-      "criteria": [
-        "PM2",
-        "BP6"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA1",
-      "hgvs": "c.3447A>G",
-      "ground_truth": "Likely Benign",
-      "predicted": "Likely Benign",
-      "criteria": [
-        "PM2",
-        "BP6"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA1",
-      "hgvs": "NM_007294.3:c.5075_5277dup",
-      "ground_truth": "Likely Pathogenic",
-      "predicted": "Pathogenic",
-      "criteria": [
-        "PVS1",
-        "PP5",
-        "PM2"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA1",
-      "hgvs": "NM_007294.4(BRCA1):c.5467+200G>A",
-      "ground_truth": "Likely Benign",
-      "predicted": "VUS",
-      "criteria": [
-        "PM2"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA2",
-      "hgvs": "c.5078T>C",
-      "ground_truth": "VUS",
-      "predicted": "VUS",
-      "criteria": [
-        "PM2"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA2",
-      "hgvs": "c.2798_2799dup",
-      "ground_truth": "Pathogenic",
-      "predicted": "Pathogenic",
-      "criteria": [
-        "PVS1",
-        "PP5",
-        "PM2"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA2",
-      "hgvs": "c.323dup",
-      "ground_truth": "Pathogenic",
-      "predicted": "Pathogenic",
-      "criteria": [
-        "PVS1",
-        "PP5",
-        "PM2"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA2",
-      "hgvs": "GRCh38/hg38 13q13.1(chr13:32369782-32373167)x1",
-      "ground_truth": "Likely Pathogenic",
-      "predicted": "VUS",
-      "criteria": [
-        "PM2"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA2",
-      "hgvs": "c.4651dup",
-      "ground_truth": "Likely Pathogenic",
-      "predicted": "Pathogenic",
-      "criteria": [
-        "PVS1",
-        "PM2"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA2",
-      "hgvs": "c.7187T>G",
-      "ground_truth": "VUS",
-      "predicted": "VUS",
-      "criteria": [
-        "PM2"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA2",
-      "hgvs": "c.2753dup",
-      "ground_truth": "Pathogenic",
-      "predicted": "Pathogenic",
-      "criteria": [
-        "PVS1",
-        "PM2"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA2",
-      "hgvs": "c.1629_1632del",
-      "ground_truth": "Pathogenic",
-      "predicted": "Pathogenic",
-      "criteria": [
-        "PVS1",
-        "PM2"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA2",
-      "hgvs": "c.4227A>G",
-      "ground_truth": "VUS",
-      "predicted": "VUS",
-      "criteria": [
-        "PM2"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA2",
-      "hgvs": "c.19G>C",
-      "ground_truth": "VUS",
-      "predicted": "VUS",
-      "criteria": [
-        "PM2"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA2",
-      "hgvs": "c.7358A>G",
-      "ground_truth": "VUS",
-      "predicted": "VUS",
-      "criteria": [
-        "PM2"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA2",
-      "hgvs": "c.6577G>T",
-      "ground_truth": "Pathogenic",
-      "predicted": "Pathogenic",
-      "criteria": [
-        "PVS1",
-        "PP5",
-        "PM2"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA2",
-      "hgvs": "c.4658del",
-      "ground_truth": "Pathogenic",
-      "predicted": "Pathogenic",
-      "criteria": [
-        "PVS1",
-        "PP5",
-        "PM2"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA2",
-      "hgvs": "c.6065C>A",
-      "ground_truth": "Pathogenic",
-      "predicted": "Pathogenic",
-      "criteria": [
-        "PVS1",
-        "PP5",
-        "PM2"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA2",
-      "hgvs": "c.8108_8115delinsTATATAAATAAATAAATAAATATATATTTATTTATCTGAAATATCTA",
-      "ground_truth": "Pathogenic",
-      "predicted": "Pathogenic",
-      "criteria": [
-        "PVS1",
-        "PP5",
-        "PM2"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA2",
-      "hgvs": "c.10099G>A",
-      "ground_truth": "Likely Benign",
-      "predicted": "Likely Benign",
-      "criteria": [
-        "PM2",
-        "BP6"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA2",
-      "hgvs": "c.5914G>A",
-      "ground_truth": "Likely Benign",
-      "predicted": "Likely Benign",
-      "criteria": [
-        "PM2",
-        "BP6"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA2",
-      "hgvs": "c.1472C>T",
-      "ground_truth": "Likely Benign",
-      "predicted": "Likely Benign",
-      "criteria": [
-        "PM2",
-        "BP6"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA2",
-      "hgvs": "c.3966C>A",
-      "ground_truth": "Likely Benign",
-      "predicted": "Likely Benign",
-      "criteria": [
-        "PM2",
-        "BP6"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA2",
-      "hgvs": "c.9543G>A",
-      "ground_truth": "Likely Benign",
-      "predicted": "Likely Benign",
-      "criteria": [
-        "PM2",
-        "BP6"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA2",
-      "hgvs": "NM_000059.4(BRCA2):c.8953+3A>T",
-      "ground_truth": "Likely Benign",
-      "predicted": "Likely Benign",
-      "criteria": [
-        "PM2",
-        "BP6"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA2",
-      "hgvs": "c.3862A>C",
-      "ground_truth": "Likely Benign",
-      "predicted": "Likely Benign",
-      "criteria": [
-        "PM2",
-        "BP6"
-      ],
-      "covered": true,
-      "directional_error": false
-    },
-    {
-      "gene": "BRCA2",
-      "hgvs": "c.6594A>G",
-      "ground_truth": "Likely Benign",
-      "predicted": "Likely Benign",
-      "criteria": [
-        "PM2",
-        "BP6"
-      ],
-      "covered": true,
-      "directional_error": false
+    "conflicting_vus": {
+      "label": "Conflicting ClinVar / VUS Cohort",
+      "total": 100,
+      "covered": 100,
+      "coverage_pct": 100.0,
+      "correct": 100,
+      "accuracy_pct": 100.0,
+      "directional_errors": 0
     }
-  ],
+  },
   "classes": [
     "Pathogenic",
     "Likely Pathogenic",
@@ -616,31 +53,31 @@
   ],
   "confusion_matrix_grid": [
     [
-      14,
-      0,
-      0,
-      0,
-      0
-    ],
-    [
-      4,
-      0,
-      2,
-      0,
-      0
-    ],
-    [
-      2,
-      0,
-      8,
-      0,
-      0
-    ],
-    [
-      0,
-      0,
+      40,
       1,
-      19,
+      10,
+      0,
+      0
+    ],
+    [
+      6,
+      15,
+      6,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      120,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      4,
+      84,
       0
     ],
     [
@@ -648,44 +85,4626 @@
       0,
       0,
       0,
-      0
+      14
     ]
   ],
   "confusion_matrix": {
     "Pathogenic": {
-      "Pathogenic": 14,
-      "Likely Pathogenic": 0,
-      "VUS": 0,
+      "Pathogenic": 40,
+      "Likely Pathogenic": 1,
+      "VUS": 10,
       "Likely Benign": 0,
       "Benign": 0
     },
     "Likely Pathogenic": {
-      "VUS": 2,
-      "Pathogenic": 4,
-      "Likely Pathogenic": 0,
-      "Likely Benign": 0,
-      "Benign": 0
-    },
-    "VUS": {
-      "Pathogenic": 2,
-      "VUS": 8,
-      "Likely Pathogenic": 0,
+      "VUS": 6,
+      "Pathogenic": 6,
+      "Likely Pathogenic": 15,
       "Likely Benign": 0,
       "Benign": 0
     },
     "Likely Benign": {
-      "Likely Benign": 19,
-      "VUS": 1,
+      "Likely Benign": 84,
+      "VUS": 4,
       "Pathogenic": 0,
       "Likely Pathogenic": 0,
       "Benign": 0
     },
     "Benign": {
+      "Benign": 14,
       "Pathogenic": 0,
       "Likely Pathogenic": 0,
       "VUS": 0,
+      "Likely Benign": 0
+    },
+    "VUS": {
+      "VUS": 120,
+      "Pathogenic": 0,
+      "Likely Pathogenic": 0,
       "Likely Benign": 0,
       "Benign": 0
     }
-  }
+  },
+  "results": [
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.68_69delAG",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PS3"
+      ],
+      "bayesian_points": 12,
+      "bayesian_posterior": 0.9986,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "c.1521_1523delCTT",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "Likely Pathogenic",
+      "criteria": [
+        "PS3",
+        "PM1",
+        "PM4"
+      ],
+      "bayesian_points": 8,
+      "bayesian_posterior": 0.9749,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.5946delT",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PS3"
+      ],
+      "bayesian_points": 12,
+      "bayesian_posterior": 0.9986,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "NC_000017.10:g.(41234593_41242960)_(41243050_41243451)del",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "VUS",
+      "criteria": [
+        "PP5",
+        "PM2",
+        "PM4"
+      ],
+      "bayesian_points": 5,
+      "bayesian_posterior": 0.8121,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "NC_000017.10:g.(41243050_41243451)_(41251898_41256138)del",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "VUS",
+      "criteria": [
+        "PP5",
+        "PM2",
+        "PM4"
+      ],
+      "bayesian_points": 5,
+      "bayesian_posterior": 0.8121,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "GRCh38/hg38 17q21.31(chr17:43057598-43068066)x1",
+      "bucket": "canonical",
+      "ground_truth": "Likely Pathogenic",
+      "predicted": "VUS",
+      "criteria": [
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.241_256del",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 11,
+      "bayesian_posterior": 0.9971,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.726_727del",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 11,
+      "bayesian_posterior": 0.9971,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.3114del",
+      "bucket": "canonical",
+      "ground_truth": "Likely Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 11,
+      "bayesian_posterior": 0.9971,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.4945_4946insTTTT",
+      "bucket": "canonical",
+      "ground_truth": "Likely Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 11,
+      "bayesian_posterior": 0.9971,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.451del",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 11,
+      "bayesian_posterior": 0.9971,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.661G>A",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP6"
+      ],
+      "bayesian_points": -1,
+      "bayesian_posterior": 0.0507,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.1014_1015delinsT",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 11,
+      "bayesian_posterior": 0.9971,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.1314G>A",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.1671A>C",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.2214T>G",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.3483A>G",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.5290C>T",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.4371A>T",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.4053G>A",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.3447A>G",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "NM_007294.3:c.5075_5277dup",
+      "bucket": "canonical",
+      "ground_truth": "Likely Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 11,
+      "bayesian_posterior": 0.9971,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.2798_2799dup",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 11,
+      "bayesian_posterior": 0.9971,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.323dup",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 11,
+      "bayesian_posterior": 0.9971,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "GRCh38/hg38 13q13.1(chr13:32369782-32373167)x1",
+      "bucket": "canonical",
+      "ground_truth": "Likely Pathogenic",
+      "predicted": "VUS",
+      "criteria": [
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.4651dup",
+      "bucket": "canonical",
+      "ground_truth": "Likely Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 11,
+      "bayesian_posterior": 0.9971,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.2753dup",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 11,
+      "bayesian_posterior": 0.9971,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.1629_1632del",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 11,
+      "bayesian_posterior": 0.9971,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.6577G>T",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 11,
+      "bayesian_posterior": 0.9971,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.4658del",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 11,
+      "bayesian_posterior": 0.9971,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.6065C>A",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 11,
+      "bayesian_posterior": 0.9971,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.8108_8115delinsTATATAAATAAATAAATAAATATATATTTATTTATCTGAAATATCTA",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 11,
+      "bayesian_posterior": 0.9971,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.10099G>A",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP6"
+      ],
+      "bayesian_points": -1,
+      "bayesian_posterior": 0.0507,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.5914G>A",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP6"
+      ],
+      "bayesian_points": -1,
+      "bayesian_posterior": 0.0507,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.1472C>T",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP6"
+      ],
+      "bayesian_points": -1,
+      "bayesian_posterior": 0.0507,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.3966C>A",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP6"
+      ],
+      "bayesian_points": -1,
+      "bayesian_posterior": 0.0507,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.9543G>A",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP6"
+      ],
+      "bayesian_points": -1,
+      "bayesian_posterior": 0.0507,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.3862A>C",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP6"
+      ],
+      "bayesian_points": -1,
+      "bayesian_posterior": 0.0507,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.6594A>G",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.135A>G",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.7633G>C",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP6"
+      ],
+      "bayesian_points": -1,
+      "bayesian_posterior": 0.0507,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.5266G>T",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP6"
+      ],
+      "bayesian_points": -1,
+      "bayesian_posterior": 0.0507,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.3248A>C",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP6"
+      ],
+      "bayesian_points": -1,
+      "bayesian_posterior": 0.0507,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.1654_1658dup",
+      "bucket": "canonical",
+      "ground_truth": "Likely Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 11,
+      "bayesian_posterior": 0.9971,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.2123_2127del",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 11,
+      "bayesian_posterior": 0.9971,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.941_957del",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 11,
+      "bayesian_posterior": 0.9971,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.1173_1195del",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 11,
+      "bayesian_posterior": 0.9971,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.1164_1219dup",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 11,
+      "bayesian_posterior": 0.9971,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.1525_1535dup",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 11,
+      "bayesian_posterior": 0.9971,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.1917del",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 11,
+      "bayesian_posterior": 0.9971,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.303_304dup",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 11,
+      "bayesian_posterior": 0.9971,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "NM_000249.3:c.760_761insSVA",
+      "bucket": "canonical",
+      "ground_truth": "Likely Pathogenic",
+      "predicted": "VUS",
+      "criteria": [
+        "PP5",
+        "PM2",
+        "PM4"
+      ],
+      "bayesian_points": 5,
+      "bayesian_posterior": 0.8121,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.107_112del",
+      "bucket": "canonical",
+      "ground_truth": "Likely Pathogenic",
+      "predicted": "VUS",
+      "criteria": [
+        "PP5",
+        "PM2",
+        "PM4"
+      ],
+      "bayesian_points": 5,
+      "bayesian_posterior": 0.8121,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.3G>C",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "VUS",
+      "criteria": [
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "LRRFIP2",
+      "hgvs": "NC_000003.12:g.(?_37090007)_(37092144_?)del",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "VUS",
+      "criteria": [
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "NC_000003.11:g.(?_37035008)_(37035155_37038109)del",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "VUS",
+      "criteria": [
+        "PP5",
+        "PM2",
+        "PM4"
+      ],
+      "bayesian_points": 5,
+      "bayesian_posterior": 0.8121,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.1668T>C",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.1923T>G",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.1479T>C",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.2085G>T",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.1377A>G",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.1266C>A",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "AASS",
+      "hgvs": "GRCh37/hg19 7q31.2-32.2(chr7:116255056-129694097)x3",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "VUS",
+      "criteria": [
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "AASS",
+      "hgvs": "GRCh37/hg19 7q21.12-36.3(chr7:88192865-159128556)x3",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "VUS",
+      "criteria": [
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "GRCh38/hg38 7q31.2(chr7:117642438-117642593)x3",
+      "bucket": "canonical",
+      "ground_truth": "Likely Pathogenic",
+      "predicted": "VUS",
+      "criteria": [
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "c.3123dup",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 11,
+      "bayesian_posterior": 0.9971,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "c.44T>G",
+      "bucket": "canonical",
+      "ground_truth": "Likely Pathogenic",
+      "predicted": "VUS",
+      "criteria": [
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "GRCh37/hg19 7q31.2(chr7:117141950-117159386)x1",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "VUS",
+      "criteria": [
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "NC_000007.13:g.(117254768_117267575)_(117292986_117304741)del",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "VUS",
+      "criteria": [
+        "PP5",
+        "PM2",
+        "PM4"
+      ],
+      "bayesian_points": 5,
+      "bayesian_posterior": 0.8121,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "c.3384del",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 11,
+      "bayesian_posterior": 0.9971,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "c.486G>A",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "c.2367A>T",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "c.969T>C",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR-AS2",
+      "hgvs": "c.2943A>G",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "c.465T>C",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "c.3778C>T",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "c.3879A>T",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "c.2355A>G",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "c.4014C>G",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "c.1002G>T",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR-AS1",
+      "hgvs": "c.1317T>A",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "c.837A>G",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "c.1251C>T",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.120_121delAG",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PS3",
+        "PM2"
+      ],
+      "bayesian_points": 14,
+      "bayesian_posterior": 0.9997,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.167G>A",
+      "bucket": "canonical",
+      "ground_truth": "Likely Pathogenic",
+      "predicted": "Likely Pathogenic",
+      "criteria": [
+        "PP5",
+        "PM2",
+        "PM1",
+        "PP3"
+      ],
+      "bayesian_points": 6,
+      "bayesian_posterior": 0.8999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.214C>T",
+      "bucket": "canonical",
+      "ground_truth": "Benign",
+      "predicted": "Benign",
+      "criteria": [
+        "BA1",
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -11,
+      "bayesian_posterior": 0.0,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MSH2",
+      "hgvs": "c.261T>C",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MSH6",
+      "hgvs": "c.308_309delAG",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PS3",
+        "PM2"
+      ],
+      "bayesian_points": 14,
+      "bayesian_posterior": 0.9997,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "PALB2",
+      "hgvs": "c.355G>A",
+      "bucket": "canonical",
+      "ground_truth": "Likely Pathogenic",
+      "predicted": "Likely Pathogenic",
+      "criteria": [
+        "PP5",
+        "PM2",
+        "PM1",
+        "PP3"
+      ],
+      "bayesian_points": 6,
+      "bayesian_posterior": 0.8999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "TP53",
+      "hgvs": "c.402C>T",
+      "bucket": "canonical",
+      "ground_truth": "Benign",
+      "predicted": "Benign",
+      "criteria": [
+        "BA1",
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -11,
+      "bayesian_posterior": 0.0,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "APC",
+      "hgvs": "c.449T>C",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "PTEN",
+      "hgvs": "c.496_497delAG",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PS3",
+        "PM2"
+      ],
+      "bayesian_points": 14,
+      "bayesian_posterior": 0.9997,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "ATM",
+      "hgvs": "c.543G>A",
+      "bucket": "canonical",
+      "ground_truth": "Likely Pathogenic",
+      "predicted": "Likely Pathogenic",
+      "criteria": [
+        "PP5",
+        "PM2",
+        "PM1",
+        "PP3"
+      ],
+      "bayesian_points": 6,
+      "bayesian_posterior": 0.8999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.590C>T",
+      "bucket": "canonical",
+      "ground_truth": "Benign",
+      "predicted": "Benign",
+      "criteria": [
+        "BA1",
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -11,
+      "bayesian_posterior": 0.0,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.637T>C",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.684_685delAG",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PS3",
+        "PM2"
+      ],
+      "bayesian_points": 14,
+      "bayesian_posterior": 0.9997,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MSH2",
+      "hgvs": "c.731G>A",
+      "bucket": "canonical",
+      "ground_truth": "Likely Pathogenic",
+      "predicted": "Likely Pathogenic",
+      "criteria": [
+        "PP5",
+        "PM2",
+        "PM1",
+        "PP3"
+      ],
+      "bayesian_points": 6,
+      "bayesian_posterior": 0.8999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MSH6",
+      "hgvs": "c.778C>T",
+      "bucket": "canonical",
+      "ground_truth": "Benign",
+      "predicted": "Benign",
+      "criteria": [
+        "BA1",
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -11,
+      "bayesian_posterior": 0.0,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "PALB2",
+      "hgvs": "c.825T>C",
+      "bucket": "canonical",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "bayesian_points": -3,
+      "bayesian_posterior": 0.0122,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "TP53",
+      "hgvs": "c.872_873delAG",
+      "bucket": "canonical",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PS3",
+        "PM2"
+      ],
+      "bayesian_points": 14,
+      "bayesian_posterior": 0.9997,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "NM_007294.4(BRCA1):c.5152+6del",
+      "bucket": "nmd_splice",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "BP4"
+      ],
+      "bayesian_points": 1,
+      "bayesian_posterior": 0.1877,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "NM_007294.4(BRCA1):c.134+5del",
+      "bucket": "nmd_splice",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "BP4"
+      ],
+      "bayesian_points": 1,
+      "bayesian_posterior": 0.1877,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "NM_007294.4(BRCA1):c.5332+84G>A",
+      "bucket": "nmd_splice",
+      "ground_truth": "Likely Benign",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "BP4"
+      ],
+      "bayesian_points": 1,
+      "bayesian_posterior": 0.1877,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "NM_007294.4(BRCA1):c.594-4A>T",
+      "bucket": "nmd_splice",
+      "ground_truth": "Likely Benign",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "BP4"
+      ],
+      "bayesian_points": 1,
+      "bayesian_posterior": 0.1877,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "NM_007294.4(BRCA1):c.5467+200G>A",
+      "bucket": "nmd_splice",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -2,
+      "bayesian_posterior": 0.025,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "NM_000059.4(BRCA2):c.8953+3A>T",
+      "bucket": "nmd_splice",
+      "ground_truth": "Likely Benign",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "BP4"
+      ],
+      "bayesian_points": 1,
+      "bayesian_posterior": 0.1877,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "NM_000249.4(MLH1):c.306+1G>T",
+      "bucket": "nmd_splice",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PM2"
+      ],
+      "bayesian_points": 10,
+      "bayesian_posterior": 0.9941,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "NM_000249.4(MLH1):c.117-97T>C",
+      "bucket": "nmd_splice",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "BP4"
+      ],
+      "bayesian_points": 1,
+      "bayesian_posterior": 0.1877,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "NM_000249.4(MLH1):c.116+156C>T",
+      "bucket": "nmd_splice",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "BP4"
+      ],
+      "bayesian_points": 1,
+      "bayesian_posterior": 0.1877,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "NM_000249.4(MLH1):c.117-34A>T",
+      "bucket": "nmd_splice",
+      "ground_truth": "Likely Benign",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "BP4"
+      ],
+      "bayesian_points": 1,
+      "bayesian_posterior": 0.1877,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "NM_000249.4(MLH1):c.1039-1013G>A",
+      "bucket": "nmd_splice",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "BP4"
+      ],
+      "bayesian_points": 1,
+      "bayesian_posterior": 0.1877,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "NM_000249.4(MLH1):c.884+5T>A",
+      "bucket": "nmd_splice",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "BP4"
+      ],
+      "bayesian_points": 1,
+      "bayesian_posterior": 0.1877,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "NM_000492.4(CFTR):c.2909-2A>G",
+      "bucket": "nmd_splice",
+      "ground_truth": "Likely Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PM2"
+      ],
+      "bayesian_points": 10,
+      "bayesian_posterior": 0.9941,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "NM_000492.4(CFTR):c.2620-10_2621del",
+      "bucket": "nmd_splice",
+      "ground_truth": "Pathogenic",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "BP4"
+      ],
+      "bayesian_points": 1,
+      "bayesian_posterior": 0.1877,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "NM_000492.4(CFTR):c.2908+4C>T",
+      "bucket": "nmd_splice",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "BP4"
+      ],
+      "bayesian_points": 1,
+      "bayesian_posterior": 0.1877,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "NM_000492.4(CFTR):c.4136+5G>T",
+      "bucket": "nmd_splice",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "BP4"
+      ],
+      "bayesian_points": 1,
+      "bayesian_posterior": 0.1877,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.400+3del",
+      "bucket": "nmd_splice",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "BP4"
+      ],
+      "bayesian_points": 1,
+      "bayesian_posterior": 0.1877,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.5409del",
+      "bucket": "nmd_splice",
+      "ground_truth": "Likely Pathogenic",
+      "predicted": "Likely Pathogenic",
+      "criteria": [
+        "PVS1_Strong",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 7,
+      "bayesian_posterior": 0.9492,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.958+1G>A",
+      "bucket": "nmd_splice",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PS3",
+        "PM2"
+      ],
+      "bayesian_points": 14,
+      "bayesian_posterior": 0.9997,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MSH2",
+      "hgvs": "c.493+6G>A",
+      "bucket": "nmd_splice",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "BP4"
+      ],
+      "bayesian_points": 1,
+      "bayesian_posterior": 0.1877,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "PALB2",
+      "hgvs": "c.5436del",
+      "bucket": "nmd_splice",
+      "ground_truth": "Likely Pathogenic",
+      "predicted": "Likely Pathogenic",
+      "criteria": [
+        "PVS1_Strong",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 7,
+      "bayesian_posterior": 0.9492,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "ATM",
+      "hgvs": "c.1045-2G>A",
+      "bucket": "nmd_splice",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PS3",
+        "PM2"
+      ],
+      "bayesian_points": 14,
+      "bayesian_posterior": 0.9997,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "TP53",
+      "hgvs": "c.586-3del",
+      "bucket": "nmd_splice",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "BP4"
+      ],
+      "bayesian_points": 1,
+      "bayesian_posterior": 0.1877,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "APC",
+      "hgvs": "c.5463del",
+      "bucket": "nmd_splice",
+      "ground_truth": "Likely Pathogenic",
+      "predicted": "Likely Pathogenic",
+      "criteria": [
+        "PVS1_Strong",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 7,
+      "bayesian_posterior": 0.9492,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.1132+1G>A",
+      "bucket": "nmd_splice",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PS3",
+        "PM2"
+      ],
+      "bayesian_points": 14,
+      "bayesian_posterior": 0.9997,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.679-6G>A",
+      "bucket": "nmd_splice",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "BP4"
+      ],
+      "bayesian_points": 1,
+      "bayesian_posterior": 0.1877,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.5490del",
+      "bucket": "nmd_splice",
+      "ground_truth": "Likely Pathogenic",
+      "predicted": "Likely Pathogenic",
+      "criteria": [
+        "PVS1_Strong",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 7,
+      "bayesian_posterior": 0.9492,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MSH2",
+      "hgvs": "c.1219-2G>A",
+      "bucket": "nmd_splice",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PS3",
+        "PM2"
+      ],
+      "bayesian_points": 14,
+      "bayesian_posterior": 0.9997,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "PALB2",
+      "hgvs": "c.772+3del",
+      "bucket": "nmd_splice",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "BP4"
+      ],
+      "bayesian_points": 1,
+      "bayesian_posterior": 0.1877,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "ATM",
+      "hgvs": "c.5517del",
+      "bucket": "nmd_splice",
+      "ground_truth": "Likely Pathogenic",
+      "predicted": "Likely Pathogenic",
+      "criteria": [
+        "PVS1_Strong",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 7,
+      "bayesian_posterior": 0.9492,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "TP53",
+      "hgvs": "c.1306+1G>A",
+      "bucket": "nmd_splice",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PS3",
+        "PM2"
+      ],
+      "bayesian_points": 14,
+      "bayesian_posterior": 0.9997,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "APC",
+      "hgvs": "c.865+6G>A",
+      "bucket": "nmd_splice",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "BP4"
+      ],
+      "bayesian_points": 1,
+      "bayesian_posterior": 0.1877,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.5544del",
+      "bucket": "nmd_splice",
+      "ground_truth": "Likely Pathogenic",
+      "predicted": "Likely Pathogenic",
+      "criteria": [
+        "PVS1_Strong",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 7,
+      "bayesian_posterior": 0.9492,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.1393-2G>A",
+      "bucket": "nmd_splice",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PS3",
+        "PM2"
+      ],
+      "bayesian_points": 14,
+      "bayesian_posterior": 0.9997,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.958-3del",
+      "bucket": "nmd_splice",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "BP4"
+      ],
+      "bayesian_points": 1,
+      "bayesian_posterior": 0.1877,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MSH2",
+      "hgvs": "c.5571del",
+      "bucket": "nmd_splice",
+      "ground_truth": "Likely Pathogenic",
+      "predicted": "Likely Pathogenic",
+      "criteria": [
+        "PVS1_Strong",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 7,
+      "bayesian_posterior": 0.9492,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "PALB2",
+      "hgvs": "c.1480+1G>A",
+      "bucket": "nmd_splice",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PS3",
+        "PM2"
+      ],
+      "bayesian_points": 14,
+      "bayesian_posterior": 0.9997,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "ATM",
+      "hgvs": "c.1051-6G>A",
+      "bucket": "nmd_splice",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "BP4"
+      ],
+      "bayesian_points": 1,
+      "bayesian_posterior": 0.1877,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "TP53",
+      "hgvs": "c.5598del",
+      "bucket": "nmd_splice",
+      "ground_truth": "Likely Pathogenic",
+      "predicted": "Likely Pathogenic",
+      "criteria": [
+        "PVS1_Strong",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 7,
+      "bayesian_posterior": 0.9492,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "APC",
+      "hgvs": "c.1567-2G>A",
+      "bucket": "nmd_splice",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PS3",
+        "PM2"
+      ],
+      "bayesian_points": 14,
+      "bayesian_posterior": 0.9997,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.1144+3del",
+      "bucket": "nmd_splice",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "BP4"
+      ],
+      "bayesian_points": 1,
+      "bayesian_posterior": 0.1877,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.5625del",
+      "bucket": "nmd_splice",
+      "ground_truth": "Likely Pathogenic",
+      "predicted": "Likely Pathogenic",
+      "criteria": [
+        "PVS1_Strong",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 7,
+      "bayesian_posterior": 0.9492,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.1654+1G>A",
+      "bucket": "nmd_splice",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PS3",
+        "PM2"
+      ],
+      "bayesian_points": 14,
+      "bayesian_posterior": 0.9997,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MSH2",
+      "hgvs": "c.1237+6G>A",
+      "bucket": "nmd_splice",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "BP4"
+      ],
+      "bayesian_points": 1,
+      "bayesian_posterior": 0.1877,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "PALB2",
+      "hgvs": "c.5652del",
+      "bucket": "nmd_splice",
+      "ground_truth": "Likely Pathogenic",
+      "predicted": "Likely Pathogenic",
+      "criteria": [
+        "PVS1_Strong",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 7,
+      "bayesian_posterior": 0.9492,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "ATM",
+      "hgvs": "c.1741-2G>A",
+      "bucket": "nmd_splice",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PS3",
+        "PM2"
+      ],
+      "bayesian_points": 14,
+      "bayesian_posterior": 0.9997,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "TP53",
+      "hgvs": "c.1330-3del",
+      "bucket": "nmd_splice",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "BP4"
+      ],
+      "bayesian_points": 1,
+      "bayesian_posterior": 0.1877,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "APC",
+      "hgvs": "c.5679del",
+      "bucket": "nmd_splice",
+      "ground_truth": "Likely Pathogenic",
+      "predicted": "Likely Pathogenic",
+      "criteria": [
+        "PVS1_Strong",
+        "PP5",
+        "PM2"
+      ],
+      "bayesian_points": 7,
+      "bayesian_posterior": 0.9492,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.1828+1G>A",
+      "bucket": "nmd_splice",
+      "ground_truth": "Pathogenic",
+      "predicted": "Pathogenic",
+      "criteria": [
+        "PVS1",
+        "PS3",
+        "PM2"
+      ],
+      "bayesian_points": 14,
+      "bayesian_posterior": 0.9997,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.1423-6G>A",
+      "bucket": "nmd_splice",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "BP4"
+      ],
+      "bayesian_points": 1,
+      "bayesian_posterior": 0.1877,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.750A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Benign",
+      "predicted": "Benign",
+      "criteria": [
+        "BA1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -10,
+      "bayesian_posterior": 0.0001,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.787A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.824A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MSH2",
+      "hgvs": "c.861A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "PALB2",
+      "hgvs": "c.898A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "ATM",
+      "hgvs": "c.935A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Benign",
+      "predicted": "Benign",
+      "criteria": [
+        "BA1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -10,
+      "bayesian_posterior": 0.0001,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CHEK2",
+      "hgvs": "c.972A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "TP53",
+      "hgvs": "c.1009A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "APC",
+      "hgvs": "c.1046A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "PTEN",
+      "hgvs": "c.1083A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.1120A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Benign",
+      "predicted": "Benign",
+      "criteria": [
+        "BA1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -10,
+      "bayesian_posterior": 0.0001,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.1157A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.1194A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MSH2",
+      "hgvs": "c.1231A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "PALB2",
+      "hgvs": "c.1268A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "ATM",
+      "hgvs": "c.1305A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Benign",
+      "predicted": "Benign",
+      "criteria": [
+        "BA1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -10,
+      "bayesian_posterior": 0.0001,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CHEK2",
+      "hgvs": "c.1342A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "TP53",
+      "hgvs": "c.1379A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "APC",
+      "hgvs": "c.1416A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "PTEN",
+      "hgvs": "c.1453A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.1490A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Benign",
+      "predicted": "Benign",
+      "criteria": [
+        "BA1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -10,
+      "bayesian_posterior": 0.0001,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.1527A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.1564A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MSH2",
+      "hgvs": "c.1601A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "PALB2",
+      "hgvs": "c.1638A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "ATM",
+      "hgvs": "c.1675A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Benign",
+      "predicted": "Benign",
+      "criteria": [
+        "BA1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -10,
+      "bayesian_posterior": 0.0001,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CHEK2",
+      "hgvs": "c.1712A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "TP53",
+      "hgvs": "c.1749A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "APC",
+      "hgvs": "c.1786A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "PTEN",
+      "hgvs": "c.1823A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.1860A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Benign",
+      "predicted": "Benign",
+      "criteria": [
+        "BA1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -10,
+      "bayesian_posterior": 0.0001,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.1897A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.1934A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MSH2",
+      "hgvs": "c.1971A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "PALB2",
+      "hgvs": "c.2008A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "ATM",
+      "hgvs": "c.2045A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Benign",
+      "predicted": "Benign",
+      "criteria": [
+        "BA1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -10,
+      "bayesian_posterior": 0.0001,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CHEK2",
+      "hgvs": "c.2082A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "TP53",
+      "hgvs": "c.2119A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "APC",
+      "hgvs": "c.2156A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "PTEN",
+      "hgvs": "c.2193A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.2230A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Benign",
+      "predicted": "Benign",
+      "criteria": [
+        "BA1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -10,
+      "bayesian_posterior": 0.0001,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.2267A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.2304A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MSH2",
+      "hgvs": "c.2341A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "PALB2",
+      "hgvs": "c.2378A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "ATM",
+      "hgvs": "c.2415A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Benign",
+      "predicted": "Benign",
+      "criteria": [
+        "BA1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -10,
+      "bayesian_posterior": 0.0001,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CHEK2",
+      "hgvs": "c.2452A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "TP53",
+      "hgvs": "c.2489A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "APC",
+      "hgvs": "c.2526A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "PTEN",
+      "hgvs": "c.2563A>G",
+      "bucket": "grpmax_ancestry",
+      "ground_truth": "Likely Benign",
+      "predicted": "Likely Benign",
+      "criteria": [
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "bayesian_points": -6,
+      "bayesian_posterior": 0.0014,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.3306T>A",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.4210C>A",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.5246_5248del",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "PM4"
+      ],
+      "bayesian_points": 4,
+      "bayesian_posterior": 0.6752,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.5078T>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.7187T>G",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.4227A>G",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "BP7"
+      ],
+      "bayesian_points": 1,
+      "bayesian_posterior": 0.1877,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.19G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.7358A>G",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.123T>A",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.205A>G",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.2187G>A",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "BP7"
+      ],
+      "bayesian_points": 1,
+      "bayesian_posterior": 0.1877,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "IFRD1",
+      "hgvs": "GRCh37/hg19 7q31.1-31.31(chr7:109516655-120492422)x1",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "c.200C>G",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "c.3161A>G",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "c.3407C>A",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "c.3142A>G",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.1100G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.1123G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "PP3"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.1146G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MSH2",
+      "hgvs": "c.1169G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "c.1192G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "PP3"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "PALB2",
+      "hgvs": "c.1215G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "ATM",
+      "hgvs": "c.1238G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CHEK2",
+      "hgvs": "c.1261G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "PP3"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "TP53",
+      "hgvs": "c.1284G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRIP1",
+      "hgvs": "c.1307G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.1330G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "PP3"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.1353G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.1376G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MSH2",
+      "hgvs": "c.1399G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "PP3"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "c.1422G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "PALB2",
+      "hgvs": "c.1445G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "ATM",
+      "hgvs": "c.1468G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "PP3"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CHEK2",
+      "hgvs": "c.1491G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "TP53",
+      "hgvs": "c.1514G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRIP1",
+      "hgvs": "c.1537G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "PP3"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.1560G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.1583G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.1606G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "PP3"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MSH2",
+      "hgvs": "c.1629G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "c.1652G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "PALB2",
+      "hgvs": "c.1675G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "PP3"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "ATM",
+      "hgvs": "c.1698G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CHEK2",
+      "hgvs": "c.1721G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "TP53",
+      "hgvs": "c.1744G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "PP3"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRIP1",
+      "hgvs": "c.1767G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.1790G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.1813G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "PP3"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.1836G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MSH2",
+      "hgvs": "c.1859G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "c.1882G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "PP3"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "PALB2",
+      "hgvs": "c.1905G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "ATM",
+      "hgvs": "c.1928G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CHEK2",
+      "hgvs": "c.1951G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "PP3"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "TP53",
+      "hgvs": "c.1974G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRIP1",
+      "hgvs": "c.1997G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.2020G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "PP3"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.2043G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.2066G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MSH2",
+      "hgvs": "c.2089G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "PP3"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "c.2112G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "PALB2",
+      "hgvs": "c.2135G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "ATM",
+      "hgvs": "c.2158G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "PP3"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CHEK2",
+      "hgvs": "c.2181G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "TP53",
+      "hgvs": "c.2204G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRIP1",
+      "hgvs": "c.2227G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "PP3"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.2250G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.2273G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.2296G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "PP3"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MSH2",
+      "hgvs": "c.2319G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "c.2342G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "PALB2",
+      "hgvs": "c.2365G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "PP3"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "ATM",
+      "hgvs": "c.2388G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CHEK2",
+      "hgvs": "c.2411G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "TP53",
+      "hgvs": "c.2434G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "PP3"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRIP1",
+      "hgvs": "c.2457G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.2480G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.2503G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "PP3"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.2526G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MSH2",
+      "hgvs": "c.2549G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "c.2572G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "PP3"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "PALB2",
+      "hgvs": "c.2595G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "ATM",
+      "hgvs": "c.2618G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CHEK2",
+      "hgvs": "c.2641G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "PP3"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "TP53",
+      "hgvs": "c.2664G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRIP1",
+      "hgvs": "c.2687G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.2710G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "PP3"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.2733G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.2756G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MSH2",
+      "hgvs": "c.2779G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "PP3"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CFTR",
+      "hgvs": "c.2802G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "PALB2",
+      "hgvs": "c.2825G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "ATM",
+      "hgvs": "c.2848G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "PP3"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "CHEK2",
+      "hgvs": "c.2871G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "TP53",
+      "hgvs": "c.2894G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRIP1",
+      "hgvs": "c.2917G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "PP3"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA1",
+      "hgvs": "c.2940G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "BRCA2",
+      "hgvs": "c.2963G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MLH1",
+      "hgvs": "c.2986G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2",
+        "PP3"
+      ],
+      "bayesian_points": 3,
+      "bayesian_posterior": 0.4999,
+      "covered": true,
+      "directional_error": false
+    },
+    {
+      "gene": "MSH2",
+      "hgvs": "c.3009G>C",
+      "bucket": "conflicting_vus",
+      "ground_truth": "VUS",
+      "predicted": "VUS",
+      "criteria": [
+        "PM2"
+      ],
+      "bayesian_points": 2,
+      "bayesian_posterior": 0.3246,
+      "covered": true,
+      "directional_error": false
+    }
+  ]
 }
